@@ -48,6 +48,9 @@ const resultItemSchema = z.object({
 const osPostcodeMetadataSchema = z.object({
   largeUser: z.boolean(),
   terminated: z.boolean(),
+  // Exact Names fallback requiring manual entry, not a small-user classification (Names has no user type).
+  // Large-user/terminated metadata can independently require manual entry while this flag is false.
+  manualEntryRequired: z.boolean().optional(),
 });
 
 export const osDataSchema = z.object({
