@@ -161,7 +161,8 @@
     "source-map-js": "1.2.2",
     "uuid": "14.0.3",
     "encoding-sniffer": "1.0.2",
-    "ws": "8.23.0"
+    "ws": "8.23.0",
+    "cross-spawn": "7.1.0"
   },
   "packageManager": "yarn@4.18.1"
 }
