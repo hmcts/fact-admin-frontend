@@ -60,23 +60,40 @@ test.describe(
       );
     });
 
-    test('shows validation error when no cases heard are selected', async ({
+    test('confirms clearing cases heard, supports Cancel, and persists an empty selection after Continue', async ({
       playwright,
       serviceCentreCasesHeardPage,
     }) => {
       await withCreatedServiceCentre(
         playwright,
-        'Service Centre Edit Cases Heard Validation Functional Test',
+        'Service Centre Edit Cases Heard Confirmation Functional Test',
         { open: true },
         async ({ createdServiceCentre }) => {
           await serviceCentreCasesHeardPage.goto(createdServiceCentre.id);
           await serviceCentreCasesHeardPage.clearSelectedCaseTypes();
+          await serviceCentreCasesHeardPage.selectFirstCaseType();
+          await serviceCentreCasesHeardPage.save();
+          await expect(serviceCentreCasesHeardPage.successPanel).toContainText('Cases heard saved');
+
+          await serviceCentreCasesHeardPage.goto(createdServiceCentre.id);
+          await serviceCentreCasesHeardPage.clearSelectedCaseTypes();
           await serviceCentreCasesHeardPage.save();
 
-          await expect(serviceCentreCasesHeardPage.errorSummary).toBeVisible();
           await expect(serviceCentreCasesHeardPage.mainContent.content).toContainText(
-            'Select at least one type of case heard at this service centre.'
+            'You are removing all Cases Heard from this location.'
           );
+          await serviceCentreCasesHeardPage.page.getByRole('link', { name: 'Cancel', exact: true }).click();
+          await expect(serviceCentreCasesHeardPage.page).toHaveURL(
+            new RegExp(`/service-centres/${createdServiceCentre.id}/edit/cases-heard$`)
+          );
+          await expect(serviceCentreCasesHeardPage.page.locator('input[name="areasOfLaw"]:checked')).toHaveCount(1);
+
+          await serviceCentreCasesHeardPage.clearSelectedCaseTypes();
+          await serviceCentreCasesHeardPage.save();
+          await serviceCentreCasesHeardPage.page.getByRole('button', { name: 'Continue', exact: true }).click();
+          await expect(serviceCentreCasesHeardPage.successPanel).toContainText('Cases heard saved');
+          await serviceCentreCasesHeardPage.goto(createdServiceCentre.id);
+          await expect(serviceCentreCasesHeardPage.page.locator('input[name="areasOfLaw"]:checked')).toHaveCount(0);
         }
       );
     });

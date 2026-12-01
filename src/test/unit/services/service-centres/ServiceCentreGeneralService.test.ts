@@ -111,28 +111,40 @@ describe('ServiceCentreGeneralService', () => {
     });
   });
 
-  test('save returns validation errors when service areas are empty', async () => {
+  test('preflight validates without updating, and save clears service areas', async () => {
     const requests = {
       getServiceCentreById: jest.fn().mockResolvedValue(serviceCentre),
       getServiceAreas: jest.fn().mockResolvedValue(serviceAreas),
       getRegions: jest.fn().mockResolvedValue(regions),
-      updateServiceCentre: jest.fn(),
+      getCourtByName: jest.fn().mockResolvedValue(HttpStatusCode.NotFound),
+      getServiceCentreByName: jest.fn().mockResolvedValue(HttpStatusCode.NotFound),
+      updateServiceCentre: jest.fn().mockResolvedValue({ ...serviceCentre, serviceAreaIds: [] }),
     };
 
     const service = new ServiceCentreGeneralService(requests as never, requests as never, requests as never);
-    const result = await service.save({
+    const form = {
       id: serviceCentre.id,
       name: 'Updated Service Centre',
-      open: true,
+      open: false,
       serviceAreaIds: [],
       regionId: regions[0].id,
-    });
-
-    expect(result.type).toBe('validation-error');
-    expect(result['viewModel']?.errors?.serviceAreaIds?.[0]).toBe(
-      'Please specify the service areas of the service centre'
-    );
+    };
+    await expect(service.preflight(form)).resolves.toMatchObject({ type: 'ready', serviceCentre: form });
     expect(requests.updateServiceCentre).not.toHaveBeenCalled();
+
+    requests.getServiceCentreByName.mockResolvedValueOnce({
+      ...serviceCentre,
+      id: '44444444-4444-4444-8444-444444444444',
+      name: form.name,
+    });
+    await expect(service.preflight(form)).resolves.toMatchObject({
+      type: 'validation-error',
+      viewModel: { errors: { name: [`A service centre with the entered name already exists: '${form.name}'`] } },
+    });
+    expect(requests.updateServiceCentre).not.toHaveBeenCalled();
+
+    await expect(service.save(form)).resolves.toMatchObject({ type: 'saved' });
+    expect(requests.updateServiceCentre).toHaveBeenCalledWith({ ...serviceCentre, ...form });
   });
 
   test('save trims name before duplicate lookups and update', async () => {
@@ -338,7 +350,6 @@ describe('ServiceCentreGeneralService', () => {
     expect(result.viewModel.errors).toMatchObject({
       name: ['Enter a name for the service centre'],
       open: ['Select whether the service centre is open or closed'],
-      serviceAreaIds: ['Please specify the service areas of the service centre'],
     });
     expect(requests.updateServiceCentre).not.toHaveBeenCalled();
   });

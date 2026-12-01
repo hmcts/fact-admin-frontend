@@ -1,7 +1,6 @@
 import { HttpStatusCode } from 'axios';
 
 import { ServiceCentreCasesHeardService } from '../../../../main/services/service-centres/ServiceCentreCasesHeardService';
-import { SERVICE_CENTRE_AREAS_OF_LAW_VALIDATION_MESSAGE } from '../../../../main/utils/constants/messageConstants';
 
 describe('ServiceCentreCasesHeardService', () => {
   test('normalises checkbox values from a single string or an array', () => {
@@ -14,14 +13,12 @@ describe('ServiceCentreCasesHeardService', () => {
     expect(service.getSelectedAreasOfLaw(undefined)).toEqual([]);
   });
 
-  test('returns a validation error when no areas of law are selected', () => {
+  test('allows an empty cases heard selection for service centres', () => {
     const service = new ServiceCentreCasesHeardService({
       getServiceCentreAreasOfLaw: jest.fn(),
     } as never);
 
-    expect(service.validateSelectedAreasOfLaw([])).toBe(
-      'Select at least one type of case heard at this service centre.'
-    );
+    expect(service.validateSelectedAreasOfLaw([])).toBeUndefined();
     expect(service.validateSelectedAreasOfLaw(['abc'])).toBeUndefined();
   });
 
@@ -176,7 +173,7 @@ describe('ServiceCentreCasesHeardService', () => {
     expect(result).toEqual({ status: HttpStatusCode.InternalServerError, type: 'status' });
   });
 
-  test('returns status when loading areas of law fails during validation flow', async () => {
+  test('returns status when loading an empty selection for confirmation fails', async () => {
     const service = new ServiceCentreCasesHeardService({
       getServiceCentreAreasOfLaw: jest.fn().mockResolvedValue(HttpStatusCode.NotFound),
       getServiceCentreById: jest.fn().mockResolvedValue({
@@ -186,13 +183,13 @@ describe('ServiceCentreCasesHeardService', () => {
       updateServiceCentreAreasOfLaw: jest.fn(),
     } as never);
 
-    const result = await service.saveCasesHeard('11111111-1111-4111-8111-111111111111', []);
+    const result = await service.getCasesHeardPage('11111111-1111-4111-8111-111111111111', []);
 
-    expect(result).toEqual({ status: HttpStatusCode.NotFound, type: 'status' });
+    expect(result).toBe(HttpStatusCode.NotFound);
   });
 
-  test('returns validation_error when no areas are selected', async () => {
-    const updateServiceCentreAreasOfLaw = jest.fn();
+  test('saves an empty array when no cases heard are selected', async () => {
+    const updateServiceCentreAreasOfLaw = jest.fn().mockResolvedValue(HttpStatusCode.Ok);
     const service = new ServiceCentreCasesHeardService({
       getServiceCentreAreasOfLaw: jest.fn().mockResolvedValue([
         {
@@ -213,13 +210,11 @@ describe('ServiceCentreCasesHeardService', () => {
 
     const result = await service.saveCasesHeard('11111111-1111-4111-8111-111111111111', []);
 
-    expect(result.type).toBe('validation_error');
-    if (result.type !== 'validation_error') {
-      throw new Error('Expected validation_error outcome');
-    }
-
-    expect(result.viewModel.areasOfLawError).toBe(SERVICE_CENTRE_AREAS_OF_LAW_VALIDATION_MESSAGE);
-    expect(updateServiceCentreAreasOfLaw).not.toHaveBeenCalled();
+    expect(result.type).toBe('success');
+    expect(updateServiceCentreAreasOfLaw).toHaveBeenCalledWith({
+      serviceCentreId: '11111111-1111-4111-8111-111111111111',
+      areasOfLaw: [],
+    });
   });
 
   test('returns status when save call is non-2xx', async () => {
