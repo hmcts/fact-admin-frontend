@@ -26,9 +26,7 @@ test.describe(
       await expect(addServiceCentrePage.errorSummary).toBeVisible();
       await expect(addServiceCentrePage.mainContent.content).toContainText('Enter a name for the service centre');
       await expect(addServiceCentrePage.mainContent.content).toContainText('Select a region for the service centre');
-      await expect(addServiceCentrePage.mainContent.content).toContainText(
-        'Please specify the service areas of the service centre'
-      );
+      await expect(addServiceCentrePage.page.locator('input[name="confirmed"]')).toHaveCount(0);
     });
 
     test('rejects a form submission without a csrf token', async ({ addServiceCentrePage }) => {
@@ -124,6 +122,56 @@ test.describe(
           await expect(addServiceCentrePage.mainContent.content).toContainText(
             `A court with the entered name already exists: '${locationName}'`
           );
+        }
+      );
+    });
+
+    test('confirms creating without service areas, supports Cancel, and preserves the submitted fields', async ({
+      addServiceCentrePage,
+      serviceCentreGeneralPage,
+      homePage,
+      playwright,
+    }) => {
+      await withTestLocationPrefix(
+        playwright,
+        'Add Service Centre Empty Areas Functional Test',
+        async ({ courtNamePrefix }) => {
+          const name = `${courtNamePrefix} Service Centre`;
+          await addServiceCentrePage.goto();
+          await addServiceCentrePage.nameInput.fill(name);
+          await addServiceCentrePage.regionSelect.selectOption({ index: 1 });
+          await addServiceCentrePage.addServiceCentreButton.click();
+
+          await expect(addServiceCentrePage.mainContent.content).toContainText(
+            'You are removing all Service Areas from this location.'
+          );
+          await addServiceCentrePage.page.getByRole('link', { name: 'Cancel', exact: true }).click();
+          await expect(addServiceCentrePage.page).toHaveURL(/\/add-service-centre$/);
+          await expect(addServiceCentrePage.nameInput).toHaveValue('');
+
+          await addServiceCentrePage.nameInput.fill(name);
+          await addServiceCentrePage.regionSelect.selectOption({ index: 1 });
+          const region = await addServiceCentrePage.regionSelect.inputValue();
+          await addServiceCentrePage.addServiceCentreButton.click();
+          await expect(addServiceCentrePage.page.getByRole('button', { name: 'Continue', exact: true })).toBeVisible();
+          await addServiceCentrePage.page.getByRole('button', { name: 'Continue', exact: true }).click();
+
+          await expect(addServiceCentrePage.loadingStatus).toHaveText(
+            'New service centre has been created, loading address page'
+          );
+          await addServiceCentrePage.continueToAddress();
+          await expect(addServiceCentrePage.page).toHaveURL(/\/service-centres\/[^/]+\/edit\/address\?isNewSC=true$/);
+          const serviceCentreId = new URL(addServiceCentrePage.page.url()).pathname.split('/')[2];
+
+          await serviceCentreGeneralPage.goto(serviceCentreId);
+          await expect(serviceCentreGeneralPage.nameInput).toHaveValue(name);
+          await expect(serviceCentreGeneralPage.closedRadio).toBeChecked();
+          await expect(serviceCentreGeneralPage.regionSelect).toHaveValue(region);
+          await expect(serviceCentreGeneralPage.page.locator('input[name="serviceAreaIds"]:checked')).toHaveCount(0);
+          await homePage.goto();
+          await homePage.searchForCourt(name, true);
+          await homePage.expectCourtVisible(name);
+          await expect(homePage.table.locator('tr').filter({ hasText: name })).toContainText('Closed');
         }
       );
     });

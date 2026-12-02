@@ -6,10 +6,7 @@ import { ServiceCentreApi } from '../../requests/ServiceCentreApi';
 import { Region } from '../../schemas/regionSchema';
 import { ServiceArea } from '../../schemas/serviceAreaSchema';
 import { isHttpStatusCode, toValidationErrorRecord } from '../../utils/apiResponses';
-import {
-  SERVICE_CENTRE_REGION_MESSAGE,
-  SERVICE_CENTRE_SERVICE_AREA_MESSAGE,
-} from '../../utils/constants/messageConstants';
+import { SERVICE_CENTRE_REGION_MESSAGE } from '../../utils/constants/messageConstants';
 import { sortAndSplitIntoColumns } from '../../utils/formHelpers';
 import { getServiceCentreNameValidationErrors } from '../../utils/subjectNameValidation';
 import { LocationNameService } from '../shared/LocationNameService';
@@ -45,6 +42,12 @@ type AddServiceCentreSuccessModel = {
 };
 
 type AddServiceCentreResult = AddServiceCentrePageModel | AddServiceCentreSuccessModel | HttpStatusCode;
+
+type PreparedServiceCentre = {
+  form: { name: string; regionId: string; serviceAreaIds: string[] };
+  regions: Region[];
+  serviceAreas: ServiceArea[];
+};
 
 export class AddServiceCentreService {
   public constructor(
@@ -82,14 +85,50 @@ export class AddServiceCentreService {
       errors.regionId = [SERVICE_CENTRE_REGION_MESSAGE];
     }
 
-    if (!form.serviceAreaIds || form.serviceAreaIds.length === 0) {
-      errors.serviceAreaIds = [SERVICE_CENTRE_SERVICE_AREA_MESSAGE];
-    }
-
     return Object.keys(errors).length > 0 ? errors : undefined;
   }
 
+  public async preflight(form: AddServiceCentreForm): Promise<AddServiceCentrePageModel | HttpStatusCode> {
+    const prepared = await this.prepare(form);
+    if (isHttpStatusCode(prepared) || !('form' in prepared)) {
+      return prepared;
+    }
+
+    return this.buildViewModelWithErrors(prepared.form, prepared.regions, prepared.serviceAreas);
+  }
+
   public async create(form: AddServiceCentreForm): Promise<AddServiceCentreResult> {
+    const prepared = await this.prepare(form);
+    if (isHttpStatusCode(prepared) || !('form' in prepared)) {
+      return prepared;
+    }
+
+    const createResponse = await this.serviceCentreApi.createServiceCentre({
+      ...prepared.form,
+      open: false,
+    });
+
+    if (isHttpStatusCode(createResponse)) {
+      return createResponse;
+    }
+
+    if (createResponse instanceof Map) {
+      const errors = toValidationErrorRecord(createResponse);
+      return this.buildViewModelWithErrors(prepared.form, prepared.regions, prepared.serviceAreas, errors);
+    }
+
+    return {
+      addressRedirectUrl: `/service-centres/${createResponse.id}/edit/address?isNewSC=true`,
+      pagePath: '/add-service-centre/success',
+      pageTitle: `New service centre created - ${createResponse.name}`,
+      serviceCentreId: createResponse.id,
+      serviceCentreName: createResponse.name,
+    };
+  }
+
+  private async prepare(
+    form: AddServiceCentreForm
+  ): Promise<PreparedServiceCentre | AddServiceCentrePageModel | HttpStatusCode> {
     const trimmedForm = {
       ...form,
       name: form.name?.trim(),
@@ -119,28 +158,9 @@ export class AddServiceCentreService {
       });
     }
 
-    const createResponse = await this.serviceCentreApi.createServiceCentre({
-      name,
-      open: false,
-      regionId,
-      serviceAreaIds: trimmedForm.serviceAreaIds,
-    });
-
-    if (isHttpStatusCode(createResponse)) {
-      return createResponse;
-    }
-
-    if (createResponse instanceof Map) {
-      const errors = toValidationErrorRecord(createResponse);
-      return this.buildViewModelWithErrors(trimmedForm, modelData.regions, modelData.serviceAreas, errors);
-    }
-
     return {
-      addressRedirectUrl: `/service-centres/${createResponse.id}/edit/address?isNewSC=true`,
-      pagePath: '/add-service-centre/success',
-      pageTitle: `New service centre created - ${createResponse.name}`,
-      serviceCentreId: createResponse.id,
-      serviceCentreName: createResponse.name,
+      form: { name, regionId, serviceAreaIds: trimmedForm.serviceAreaIds },
+      ...modelData,
     };
   }
 
@@ -174,14 +194,14 @@ export class AddServiceCentreService {
     form: AddServiceCentreForm,
     regions: Region[],
     serviceAreas: ServiceArea[],
-    errors: Record<string, string[]>
+    errors?: Record<string, string[]>
   ): AddServiceCentrePageModel {
     return {
       ...form,
       errors,
       ...this.buildServiceAreaColumns(serviceAreas, form.serviceAreaIds ?? []),
       pagePath: '/add-service-centre',
-      pageTitle: 'Error: Add new service centre',
+      pageTitle: errors ? 'Error: Add new service centre' : 'Add new service centre',
       regions,
       serviceAreas,
     };

@@ -118,7 +118,7 @@ describe('ServiceCentreCasesHeardController', () => {
     }
   });
 
-  test('renders validation state when post has no selected areas', async () => {
+  test('renders confirmation without saving when post has no selected areas', async () => {
     const response = {
       render: () => '',
       status: () => response,
@@ -129,35 +129,28 @@ describe('ServiceCentreCasesHeardController', () => {
     const responseMock = mock(response);
 
     const getSelectedAreasOfLawStub = stub(serviceCentreCasesHeardService, 'getSelectedAreasOfLaw').returns([]);
-    const saveCasesHeardStub = stub(serviceCentreCasesHeardService, 'saveCasesHeard').resolves({
-      type: 'validation_error',
-      viewModel: {
-        serviceCentreId: SERVICE_CENTRE_ID,
-        serviceCentreName: 'Reading Service Centre',
-        pageTitle: 'Error: Cases heard - Reading Service Centre',
-        leftColumnAreasOfLawItems: [],
-        rightColumnAreasOfLawItems: [],
-        areasOfLawError: 'Select at least one type of case heard at this service centre.',
-        errorSummary: [
-          {
-            href: '#areas-of-law-group',
-            text: 'Select at least one type of case heard at this service centre.',
-          },
-        ],
-      },
+    const saveCasesHeardStub = stub(serviceCentreCasesHeardService, 'saveCasesHeard');
+    const getCasesHeardPageStub = stub(serviceCentreCasesHeardService, 'getCasesHeardPage').resolves({
+      serviceCentreId: SERVICE_CENTRE_ID,
+      serviceCentreName: 'Reading Service Centre',
+      pageTitle: 'Cases heard - Reading Service Centre',
+      leftColumnAreasOfLawItems: [],
+      rightColumnAreasOfLawItems: [],
+      errorSummary: [],
     });
 
-    responseMock.expects('status').once().withArgs(HttpStatusCode.BadRequest).returns(response);
-    responseMock.expects('render').once().withArgs('service-centre-cases-heard', match.object);
+    responseMock.expects('render').once().withArgs('service-centre-empty-selection-confirm', match.object);
 
     try {
       await controller.postSuccess(request, response);
       assert.calledOnce(getSelectedAreasOfLawStub);
-      assert.calledOnce(saveCasesHeardStub);
+      assert.notCalled(saveCasesHeardStub);
+      assert.calledWith(getCasesHeardPageStub, SERVICE_CENTRE_ID, []);
       responseMock.verify();
     } finally {
       getSelectedAreasOfLawStub.restore();
       saveCasesHeardStub.restore();
+      getCasesHeardPageStub.restore();
     }
   });
 

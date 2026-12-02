@@ -130,14 +130,14 @@ describe('ServiceCentreGeneralController', () => {
     };
     const responseMock = mock(response);
 
-    const saveStub = stub(serviceCentreGeneralService, 'save').resolves({
+    const saveStub = stub(serviceCentreGeneralService, 'preflight').resolves({
       type: 'validation-error',
       viewModel: {
         id: SERVICE_CENTRE_ID,
         name: 'Reading Service Centre',
         pageTitle: 'Error: General - Reading Service Centre',
         errors: {
-          serviceAreaIds: ['Please specify the service areas of the service centre'],
+          name: ['Name already exists'],
         },
       },
     });
@@ -199,6 +199,7 @@ describe('ServiceCentreGeneralController', () => {
       open: 'unknown',
       serviceAreaIds: '',
       regionId: REGION_ID,
+      confirmed: 'true',
     };
     const responseMock = mock(response);
 

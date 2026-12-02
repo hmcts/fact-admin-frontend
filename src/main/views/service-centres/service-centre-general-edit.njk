@@ -105,6 +105,9 @@
             <div id="serviceAreaIds-hint" class="govuk-hint">
               Please specify the service areas of the service centre. This affects citizen search results.
             </div>
+            <div id="serviceAreaIds-hint" class="govuk-hint">
+              If you do not select any service areas, this service centre will no longer be found using the ‘I do not have the name’ search for citizens.
+            </div>
             {% if model.errors and model.errors.serviceAreaIds %}
               <p class="govuk-error-message" id="serviceAreaIds-error">
                 <span class="govuk-visually-hidden">Error:</span> {{ model.errors.serviceAreaIds[0] }}

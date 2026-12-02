@@ -111,9 +111,57 @@ test.describe(
           await expect(serviceCentreGeneralPage.mainContent.content).toContainText(
             'Select whether the service centre is open or closed'
           );
+          await expect(serviceCentreGeneralPage.page.locator('input[name="confirmed"]')).toHaveCount(0);
+        }
+      );
+    });
+
+    test('confirms clearing service areas, leaves data unchanged on Cancel, and replays edited general fields', async ({
+      serviceCentreGeneralPage,
+      playwright,
+    }) => {
+      await withCreatedServiceCentre(
+        playwright,
+        'Service Centre Empty Areas Functional Test',
+        { open: true },
+        async ({ createdServiceCentre }) => {
+          await serviceCentreGeneralPage.goto(createdServiceCentre.id);
+          await serviceCentreGeneralPage.clearSelectedServiceAreas();
+          await serviceCentreGeneralPage.selectFirstServiceArea();
+          await serviceCentreGeneralPage.save();
+          await expect(serviceCentreGeneralPage.successPanel).toContainText('General details saved');
+
+          const updatedName = `${createdServiceCentre.name} Updated`;
+          await serviceCentreGeneralPage.goto(createdServiceCentre.id);
+          await serviceCentreGeneralPage.nameInput.fill(updatedName);
+          await serviceCentreGeneralPage.closedRadio.check();
+          await serviceCentreGeneralPage.clearSelectedServiceAreas();
+          await serviceCentreGeneralPage.save();
           await expect(serviceCentreGeneralPage.mainContent.content).toContainText(
-            'Please specify the service areas of the service centre'
+            'You are removing all Service Areas from this location.'
           );
+          await serviceCentreGeneralPage.page.getByRole('link', { name: 'Cancel', exact: true }).click();
+          await expect(serviceCentreGeneralPage.page).toHaveURL(
+            new RegExp(`/service-centres/${createdServiceCentre.id}/edit/general$`)
+          );
+          await expect(serviceCentreGeneralPage.nameInput).toHaveValue(createdServiceCentre.name);
+          await expect(serviceCentreGeneralPage.openRadio).toBeChecked();
+          await expect(serviceCentreGeneralPage.page.locator('input[name="serviceAreaIds"]:checked')).toHaveCount(1);
+
+          await serviceCentreGeneralPage.nameInput.fill(updatedName);
+          await serviceCentreGeneralPage.closedRadio.check();
+          await serviceCentreGeneralPage.regionSelect.selectOption({ index: 1 });
+          const region = await serviceCentreGeneralPage.regionSelect.inputValue();
+          await serviceCentreGeneralPage.clearSelectedServiceAreas();
+          await serviceCentreGeneralPage.save();
+          await serviceCentreGeneralPage.page.getByRole('button', { name: 'Continue', exact: true }).click();
+          await expect(serviceCentreGeneralPage.successPanel).toContainText('General details saved');
+
+          await serviceCentreGeneralPage.goto(createdServiceCentre.id);
+          await expect(serviceCentreGeneralPage.nameInput).toHaveValue(updatedName);
+          await expect(serviceCentreGeneralPage.closedRadio).toBeChecked();
+          await expect(serviceCentreGeneralPage.regionSelect).toHaveValue(region);
+          await expect(serviceCentreGeneralPage.page.locator('input[name="serviceAreaIds"]:checked')).toHaveCount(0);
         }
       );
     });

@@ -1,5 +1,5 @@
 import type { Response } from 'express';
-import { assert, mock, stub } from 'sinon';
+import { assert, match, mock, stub } from 'sinon';
 
 import AddServiceCentreController from '../../../../main/controllers/service-centres/AddServiceCentreController';
 import { AddServiceCentreService } from '../../../../main/services/service-centres/AddServiceCentreService';
@@ -13,6 +13,46 @@ describe('AddServiceCentreController', () => {
     addServiceCentreService = new AddServiceCentreService();
     controller = new AddServiceCentreController(addServiceCentreService);
   });
+
+  test.each([undefined, 'false', 'TRUE', true])(
+    'shows confirmation rather than creating with confirmed=%s',
+    async confirmed => {
+      const request = mockRequest({});
+      request.body = { name: 'National Business Centre', regionId: 'region', confirmed };
+      const render = stub();
+      const response = { render } as unknown as Response;
+      const preflight = stub(addServiceCentreService, 'preflight').resolves({
+        name: request.body.name,
+        regionId: 'region',
+        serviceAreaIds: [],
+        pagePath: '/add-service-centre',
+        pageTitle: 'Add new service centre',
+        regions: [],
+        serviceAreas: [],
+        leftColumnServiceAreaItems: [],
+        rightColumnServiceAreaItems: [],
+      });
+      const create = stub(addServiceCentreService, 'create');
+
+      try {
+        await controller.createServiceCentre(request, response);
+        assert.calledWith(preflight, { name: request.body.name, regionId: 'region', serviceAreaIds: [] });
+        assert.notCalled(create);
+        assert.calledWith(
+          render,
+          'service-centre-empty-selection-confirm',
+          match({
+            form: { name: request.body.name, regionId: 'region', serviceAreaIds: [] },
+            cancelHref: '/add-service-centre',
+            formAction: '/add-service-centre',
+          })
+        );
+      } finally {
+        preflight.restore();
+        create.restore();
+      }
+    }
+  );
 
   test('renders the add service centre view', async () => {
     const response = {
@@ -74,7 +114,7 @@ describe('AddServiceCentreController', () => {
       render: () => '',
     } as unknown as Response;
     const request = mockRequest({});
-    request.body = { name: 'Te', regionId: '', serviceAreaIds: [] };
+    request.body = { name: 'Te', regionId: '', serviceAreaIds: [], confirmed: 'true' };
     const responseMock = mock(response);
     const viewModel = {
       errors: {
@@ -210,7 +250,7 @@ describe('AddServiceCentreController', () => {
       regions: [],
       serviceAreas: [],
     };
-    const createStub = stub(addServiceCentreService, 'create').resolves(viewModel);
+    const createStub = stub(addServiceCentreService, 'preflight').resolves(viewModel);
 
     responseMock
       .expects('render')

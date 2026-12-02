@@ -37,6 +37,10 @@ export class ServiceCentreCasesHeardService extends BaseCasesHeardService<
     super(SERVICE_CENTRE_AREAS_OF_LAW_VALIDATION_MESSAGE);
   }
 
+  public override validateSelectedAreasOfLaw(_selectedAreasOfLaw: string[]): undefined {
+    return undefined;
+  }
+
   protected getSubject(serviceCentreId: string): Promise<{ name: string } | HttpStatusCode> {
     return this.serviceCentreApi.getServiceCentreById(serviceCentreId);
   }

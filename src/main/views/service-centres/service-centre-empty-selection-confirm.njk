@@ -1,0 +1,51 @@
+{% extends "template.njk" %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{% from "macros/common-components.njk" import confirmationActions %}
+{% from "macros/csrf.njk" import csrfProtection %}
+
+{% block pageTitle %}
+  {{ pageTitle }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-xl">{{ heading }}</h1>
+
+      <form method="post" action="{{ formAction }}">
+        {{ csrfProtection(csrfToken) }}
+        {{ govukSummaryList({
+          rows: [
+            {
+              key: { text: "Service centre name" },
+              value: { text: serviceCentreName }
+            },
+            {
+              key: { text: "Confirm" },
+              value: { text: "You are removing all " + selectionType + " from this location. When you remove this the location will no longer be found using the ‘I do not have the name’ search for citizens. Do you want to do this?" }
+            }
+          ]
+        }) }}
+
+        {% if form.name is defined %}
+          <input type="hidden" name="name" value="{{ form.name }}">
+        {% endif %}
+        {% if form.regionId is defined %}
+          <input type="hidden" name="regionId" value="{{ form.regionId }}">
+        {% endif %}
+        {% if form.open is defined %}
+          <input type="hidden" name="open" value="{{ 'true' if form.open else 'false' }}">
+        {% endif %}
+        {% for serviceAreaId in form.serviceAreaIds %}
+          <input type="hidden" name="serviceAreaIds" value="{{ serviceAreaId }}">
+        {% endfor %}
+        {% for areaOfLaw in form.areasOfLaw %}
+          <input type="hidden" name="areasOfLaw" value="{{ areaOfLaw }}">
+        {% endfor %}
+        <input type="hidden" name="confirmed" value="true">
+
+        {{ confirmationActions("Continue", cancelHref) }}
+      </form>
+    </div>
+  </div>
+{% endblock %}
