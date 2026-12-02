@@ -42,13 +42,17 @@ export default class ServiceCentreGeneralController extends BaseController {
       return;
     }
 
-    const saveResult = await this.serviceCentreGeneralService.save({
+    const form = {
       id: serviceCentreId,
       name: req.body?.name,
       open: this.parseOpen(req.body?.open),
       serviceAreaIds: this.parseSelectedServiceAreaIds(req.body?.serviceAreaIds),
       regionId: req.body?.regionId,
-    });
+    };
+    const saveResult =
+      form.serviceAreaIds.length === 0 && req.body?.confirmed !== 'true'
+        ? await this.serviceCentreGeneralService.preflight(form)
+        : await this.serviceCentreGeneralService.save(form);
 
     if (saveResult.type === 'validation-error') {
       res.status(HttpStatusCode.BadRequest);
@@ -62,6 +66,25 @@ export default class ServiceCentreGeneralController extends BaseController {
 
     if (saveResult.type === 'status') {
       this.renderStatus(res, saveResult.status, 'service-centre-not-found');
+      return;
+    }
+
+    if (saveResult.type === 'ready') {
+      res.render('service-centre-empty-selection-confirm', {
+        breadcrumbs: this.buildSectionBreadcrumbs(
+          serviceCentreId,
+          saveResult.viewModel.name!,
+          'General',
+          'Confirm service areas'
+        ),
+        cancelHref: `/service-centres/${serviceCentreId}/edit/general`,
+        form,
+        formAction: `/service-centres/${serviceCentreId}/edit/general/success`,
+        heading: 'Are you sure you want to save the changes to General?',
+        pageTitle: `Confirm service areas - ${saveResult.viewModel.name}`,
+        selectionType: 'Service Areas',
+        serviceCentreName: saveResult.viewModel.name,
+      });
       return;
     }
 
