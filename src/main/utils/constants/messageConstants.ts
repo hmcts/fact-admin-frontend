@@ -3,6 +3,7 @@ export const APPROVAL_DATE_FORMAT = 'DD/MM/YYYY HH:mm:ss';
 
 // Audit filter categories service
 export const INCLUDED_AUDIT_FILTER_CATEGORIES = new Set([
+  'searchText',
   'email',
   'subjectType',
   'courtId',
@@ -11,6 +12,7 @@ export const INCLUDED_AUDIT_FILTER_CATEGORIES = new Set([
   'toDate',
 ]);
 export const AUDIT_FILTER_CATEGORY_LABELS: Record<string, string> = {
+  searchText: 'Search text',
   email: 'Email address',
   subjectType: 'Subject',
   courtId: 'Subject',
@@ -19,6 +21,7 @@ export const AUDIT_FILTER_CATEGORY_LABELS: Record<string, string> = {
   toDate: 'Between',
 };
 export const AUDIT_FILTER_ITEM_LABELS: Record<string, string> = {
+  searchText: 'Search text',
   email: 'Email address',
   subjectType: 'Type',
   courtId: 'Court Name',
@@ -35,6 +38,8 @@ export const CSV_PAGE_SIZE = 1000;
 export const MAX_CSV_PAGES = 1;
 export const PAGE_NUMBER_MIN = 0;
 export const PAGE_NUMBER_MAX = 100000;
+export const SEARCH_TEXT_MIN_LENGTH = 3;
+export const SEARCH_TEXT_MIN_LENGTH_ERROR = `Search text must be ${SEARCH_TEXT_MIN_LENGTH} characters or more`;
 export const PAGE_NUMBER_RANGE_ERROR = `Page number must be between ${PAGE_NUMBER_MIN} and ${PAGE_NUMBER_MAX}`;
 export const PAGE_SIZE_MIN = 1;
 export const PAGE_SIZE_RANGE_ERROR = `Page size must be between ${PAGE_SIZE_MIN} and ${MAX_PAGE_PARAM}`;
@@ -91,8 +96,6 @@ export const FACILITY_LABELS = {
 
 // Home page filters service
 export const DEFAULT_SORT_ORDER = 'asc';
-export const PARTIAL_COURT_NAME_ERROR =
-  'Court or tribunal name must only include letters, spaces, brackets, apostrophes, hyphens and ampersands.';
 export const VALID_SORT_BY_VALUES = ['lastUpdated', 'name'] as const;
 export const VALID_SORT_ORDER_VALUES = ['asc', 'desc'] as const;
 export const HOME_PAGE_INCLUDE_CLOSED_BOOLEAN_ERROR = 'includeClosed must be true or false';
@@ -136,8 +139,6 @@ export const UK_TIME_ZONE = 'Europe/London';
 export const COURT_NAME_MIN_LENGTH = 5;
 export const COURT_NAME_MAX_LENGTH = 200;
 export const COURT_NAME_LENGTH_ERROR = `Court name should be between ${COURT_NAME_MIN_LENGTH} and ${COURT_NAME_MAX_LENGTH} characters`;
-export const COURT_NAME_ALLOWED_CHARACTERS_ERROR =
-  'Court name must include at least one letter and only include letters, spaces, apostrophes, hyphens, ampersands, and parentheses';
 export const COURT_NAME_MESSAGE = 'Enter a name for the court';
 export const COURT_REGION_MESSAGE = 'Select a region for the court';
 export const COURT_OPEN_MESSAGE = 'Select whether the court is open or closed';
@@ -181,19 +182,17 @@ export const MAX_EXPLANATION_LENGTH = 250;
 export const CONTACT_TYPE_REQUIRED_MESSAGE = 'Select a contact type';
 export const CONTACT_METHOD_REQUIRED_MESSAGE = 'Select at least one contact method';
 export const EMAIL_REQUIRED_MESSAGE = 'Enter an email address';
-export const EMAIL_INVALID_MESSAGE = 'Enter an email address in the correct format';
+export const EMAIL_INVALID_MESSAGE = 'Enter a valid email address';
 export const PHONE_NUMBER_REQUIRED_MESSAGE = 'Enter a phone number';
-export const PHONE_NUMBER_INVALID_MESSAGE = 'Enter a phone number in the correct format';
-export const COURT_CONTACT_EXPLANATION_MAX_LENGTH_MESSAGE = 'Explanation must be 250 characters or fewer';
-export const COURT_CONTACT_EXPLANATION_INVALID_CHARACTERS_MESSAGE =
-  'Explanation must only include letters, numbers, spaces, apostrophes, hyphens, parentheses, ampersands, and plus signs';
+export const PHONE_NUMBER_INVALID_MESSAGE = 'Enter a valid phone number (10-20 digits, optional +44, spaces allowed)';
+export const CONTACT_EXPLANATION_MAX_LENGTH_MESSAGE = `Explanation must be ${MAX_EXPLANATION_LENGTH} characters or fewer`;
+export const TEXT_FIELD_INVALID_CHARACTERS_MESSAGE =
+  'must only include letters, numbers, spaces, apostrophes, commas, full stops, hyphens, ampersands, and brackets';
 export const WELSH_TRANSLATION_REQUIRED_MESSAGE =
   'Because you provided an explanation in English, the Welsh translation is now mandatory';
 export const ENGLISH_TRANSLATION_REQUIRED_MESSAGE =
   'Because you provided an explanation in Welsh, the English translation is now mandatory';
-export const COURT_CONTACT_WELSH_TRANSLATION_MAX_LENGTH_MESSAGE = 'Welsh translation must be 250 characters or fewer';
-export const COURT_CONTACT_WELSH_EXPLANATION_INVALID_CHARACTERS_MESSAGE =
-  'Welsh Explanation must only include letters, numbers, spaces, apostrophes, hyphens, parentheses, ampersands, and plus signs';
+export const CONTACT_WELSH_TRANSLATION_MAX_LENGTH_MESSAGE = `Welsh translation must be ${MAX_EXPLANATION_LENGTH} characters or fewer`;
 
 // Court opening hours service
 export const ALLOWED_OPENING_HOUR_TYPES = [
@@ -237,16 +236,13 @@ export const DX_CODE_MAX_LENGTH = 200;
 export const REPEATABLE_DESCRIPTION_MAX_LENGTH = 250;
 export const INTERVIEW_ROOM_COUNT_REQUIRED_ERROR = 'Enter the number of interview rooms';
 export const INTERVIEW_ROOM_COUNT_NUMBERS_ONLY_ERROR = 'Enter the number of interview rooms using numbers only';
-export const FAX_NUMBER_VALIDATION_ERROR =
-  'Enter a fax number in the correct format, for example 01273 800 900 or 020 7450 4000';
+export const FAX_NUMBER_VALIDATION_ERROR = 'Enter a valid fax number (10-20 digits, optional +44, spaces allowed)';
 export const GBS_VALIDATION_ERROR = 'GBS code must only include letters and numbers, with a max of 10 characters';
 export const INTERVIEW_ROOM_COUNT_ERROR = 'Enter a number of interview rooms between 1 and 150, or select No';
-export const DX_VALIDATION_ERROR =
-  'Must only include letters, spaces, apostrophes, hyphens, ampersands, and parentheses';
 export const DX_CODE_EXPLANATION_WITHOUT_CODE_MESSAGE =
   'You have entered a DX code explanation without a DX code, please add a code or remove the explanation';
 export const DX_CODE_WELSH_EXPLANATION_WITHOUT_CODE_MESSAGE =
-  'You have entered a DX code Welsh explanation without a DX code, please add a code or remove the Welsh explanation';
+  'You have entered a DX code Welsh translation without a DX code, please add a code or remove the Welsh translation';
 export const DX_CODE_WELSH_TRANSLATION_REQUIRED_MESSAGE =
   'Because you provided an explanation in English, the Welsh translation is now mandatory';
 export const DX_CODE_ENGLISH_TRANSLATION_REQUIRED_MESSAGE =
@@ -270,16 +266,13 @@ export const SUPPORTED_SINGLE_POINT_OF_ENTRY_SERVICES = [
 
 // Court translation and interpretation service
 export const TELEPHONE_NUMBER_REQUIRED_MESSAGE = 'Enter a telephone number';
-export const TELEPHONE_NUMBER_INVALID_MESSAGE = 'Enter a telephone number in the correct format';
+export const TELEPHONE_NUMBER_INVALID_MESSAGE =
+  'Enter a valid phone number (10-20 digits, optional +44, spaces allowed)';
 
 // Court warning notice service
 export const WARNING_NOTICE_MAX_LENGTH = 700;
 export const WARNING_NOTICE_MAX_LENGTH_MESSAGE = `Warning notice must be ${WARNING_NOTICE_MAX_LENGTH} characters or less`;
 export const WELSH_WARNING_NOTICE_MAX_LENGTH_MESSAGE = `Welsh warning notice must be ${WARNING_NOTICE_MAX_LENGTH} characters or less`;
-export const WARNING_NOTICE_INVALID_CHARACTERS_MESSAGE =
-  'Warning notice must only include letters, numbers, spaces, apostrophes, hyphens, and parentheses';
-export const WELSH_WARNING_NOTICE_INVALID_CHARACTERS_MESSAGE =
-  'Welsh warning notice must only include letters, numbers, spaces, apostrophes, hyphens, and parentheses';
 export const ENGLISH_WARNING_NOTICE_REQUIRED_MESSAGE =
   'Because you provided a warning notice in Welsh, the English translation is now mandatory';
 export const WELSH_WARNING_NOTICE_REQUIRED_MESSAGE =
@@ -290,8 +283,6 @@ export const SERVICE_CENTRE_NAME_MIN_LENGTH = 5;
 export const SERVICE_CENTRE_NAME_MAX_LENGTH = 200;
 export const SERVICE_CENTRE_NAME_MESSAGE = 'Enter a name for the service centre';
 export const SERVICE_CENTRE_NAME_LENGTH_ERROR = `Service centre name should be between ${SERVICE_CENTRE_NAME_MIN_LENGTH} and ${SERVICE_CENTRE_NAME_MAX_LENGTH} characters`;
-export const SERVICE_CENTRE_NAME_ALLOWED_CHARACTERS_ERROR =
-  'Service centre name must include at least one letter and only include letters, spaces, apostrophes, hyphens, ampersands, and parentheses';
 export const SERVICE_CENTRE_REGION_MESSAGE = 'Select a region for the service centre';
 export const SERVICE_CENTRE_REGION_INVALID_MESSAGE = 'Please specify the region for this service centre';
 export const SERVICE_CENTRE_SERVICE_AREA_MESSAGE = 'Please specify the service areas of the service centre';
@@ -327,6 +318,7 @@ export const SAFE_RETURN_KEYS = new Set([
 export const SAFE_RETURN_HASHES = new Set(['', '#courts', '#favourites']);
 
 // Court accessibility validation Config
+export const ACCESSIBLE_TOILET_DESCRIPTION_MAX_LENGTH = 250;
 export const MIN_LIFT_DOOR_WIDTH_CM = 1;
 export const MAX_LIFT_DOOR_WIDTH_CM = 1000;
 export const MIN_LIFT_WEIGHT_LIMIT_KG = 1;
@@ -353,12 +345,10 @@ export const COURT_ACCESSIBILITY_TOILET_DESCRIPTION_REQUIRED_MESSAGE =
   'Enter a description of the accessible toilet facilities';
 export const COURT_ACCESSIBILITY_TOILET_DESCRIPTION_WELSH_REQUIRED_MESSAGE =
   'Enter a Welsh description of the accessible toilet facilities';
-export const COURT_ACCESSIBILITY_TOILET_DESCRIPTION_INVALID_CHARACTERS_MESSAGE =
-  'Accessible toilet description in English must only include letters, spaces, apostrophes, hyphens, ampersands, and parentheses';
-export const COURT_ACCESSIBILITY_TOILET_DESCRIPTION_WELSH_INVALID_CHARACTERS_MESSAGE =
-  'Accessible toilet description in Welsh must only include letters, spaces, apostrophes, hyphens, ampersands, and parentheses';
 export const COURT_ACCESSIBILITY_HEARING_EQUIPMENT_REQUIRED_MESSAGE =
   'Select what hearing enhancement equipment is available';
+export const ACCESSIBLE_TOILET_DESCRIPTION_MAX_LENGTH_MESSAGE = `Accessible toilet description must not exceed ${ACCESSIBLE_TOILET_DESCRIPTION_MAX_LENGTH} characters`;
+export const WELSH_ACCESSIBLE_TOILET_DESCRIPTION_MAX_LENGTH_MESSAGE = `Welsh accessible toilet description must not exceed ${ACCESSIBLE_TOILET_DESCRIPTION_MAX_LENGTH} characters`;
 
 // Address validation
 export const ADDRESS_LINE_MAX_LENGTH = 250;
@@ -366,18 +356,10 @@ export const TOWN_CITY_MAX_LENGTH = 100;
 export const COUNTY_MAX_LENGTH = 100;
 export const ADDRESS_LINE_1_REQUIRED_MESSAGE = 'Enter address line 1, typically the building and street';
 export const ADDRESS_LINE_1_MAX_LENGTH_MESSAGE = `Address line 1 must be ${ADDRESS_LINE_MAX_LENGTH} characters or less`;
-export const ADDRESS_LINE_1_INVALID_CHARACTERS_MESSAGE =
-  'Address line 1 must only include letters, spaces, apostrophes, hyphens, ampersands, and parentheses';
 export const ADDRESS_LINE_2_MAX_LENGTH_MESSAGE = `Address line 2 must be ${ADDRESS_LINE_MAX_LENGTH} characters or less`;
-export const ADDRESS_LINE_2_INVALID_CHARACTERS_MESSAGE =
-  'Address line 2 must only include letters, spaces, apostrophes, hyphens, ampersands, and parentheses';
 export const TOWN_CITY_REQUIRED_MESSAGE = 'Enter a town or city';
 export const TOWN_CITY_MAX_LENGTH_MESSAGE = `Town or city must be ${TOWN_CITY_MAX_LENGTH} characters or less`;
-export const TOWN_CITY_INVALID_CHARACTERS_MESSAGE =
-  'Town or city must only include letters, spaces, apostrophes, hyphens, ampersands, and parentheses';
 export const COUNTY_MAX_LENGTH_MESSAGE = `County must be ${COUNTY_MAX_LENGTH} characters or less`;
-export const COUNTY_INVALID_CHARACTERS_MESSAGE =
-  'County must only include letters, spaces, apostrophes, hyphens, ampersands, and parentheses';
 
 export const POSTCODE_ERROR_MESSAGES: Record<string, string> = {
   blankPostcode: 'Enter a postcode',
