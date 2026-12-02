@@ -28,3 +28,4 @@ nodejs:
           alias: API_APP_REG_ID
   environment:
     FRONTEND_URL: 'https://${SERVICE_NAME}.preview.platform.hmcts.net' # Override in Flux for Prod
+    DATA_API_URL: 'https://fact-data-api-pr-541.preview.platform.hmcts.net/'
