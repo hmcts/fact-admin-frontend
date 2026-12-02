@@ -90,8 +90,9 @@ async function checkManualEntryAndSave(
     await expect(selectPage.continueButton).toHaveCount(0);
     await selectPage.clickEnterAddressManually();
     await expect(editPage.postcodeInput).toHaveValue(POSTCODE);
-    await expect(editPage.osAddressDatasetInput).toHaveValue('');
-    await expect(editPage.osAddressUprnInput).toHaveValue('');
+    // Manual entry omits the hidden identity fields used for a selected OS address.
+    await expect(editPage.osAddressDatasetInput).toHaveCount(0);
+    await expect(editPage.osAddressUprnInput).toHaveCount(0);
     await editPage.fillAddressForm({ addressLine1, townCity: 'Edinburgh', postcode: POSTCODE });
     await editPage.clickSave();
     await expect(successPanel).toContainText('Address saved');
