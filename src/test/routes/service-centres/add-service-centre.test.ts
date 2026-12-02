@@ -65,7 +65,7 @@ describe('Add service centre page', () => {
     expect(response.text).toContain('There is a problem');
     expect(response.text).toContain('Service centre name should be between 5 and 200 characters');
     expect(response.text).toContain('Select a region for the service centre');
-    expect(response.text).toContain('Please specify the service areas of the service centre');
+    expect(response.text).not.toContain('name="confirmed"');
     expect(createServiceCentreStub.notCalled).toBe(true);
   });
 
@@ -108,6 +108,84 @@ describe('Add service centre page', () => {
     expect(response.text).toContain('New service centre has been created');
     expect(response.text).toContain(`/service-centres/${serviceCentre.id}/edit/address`);
     expect(response.text).toContain('hods-loading-spinner');
+  });
+
+  test('confirms an empty selection, replays the form with CSRF, and creates a closed service centre', async () => {
+    const serviceCentre = {
+      id: '11111111-1111-4111-8111-111111111111',
+      name: 'National Business Centre',
+      open: false,
+      regionId: regions[0].id,
+      serviceAreaIds: [],
+      slug: 'national-business-centre',
+      warningNotice: null,
+    };
+    stub(ReferenceDataApi.prototype, 'getRegions').resolves(regions);
+    stub(ReferenceDataApi.prototype, 'getServiceAreas').resolves(serviceAreas);
+    stub(CourtApi.prototype, 'getCourtByName').resolves(404);
+    stub(ServiceCentreApi.prototype, 'getServiceCentreByName').resolves(404);
+    const create = stub(ServiceCentreApi.prototype, 'createServiceCentre').resolves(serviceCentre);
+    const agent = request.agent(app);
+    const csrfToken = await getCsrfToken(agent);
+    const form = { _csrf: csrfToken, name: serviceCentre.name, regionId: serviceCentre.regionId };
+
+    const confirmation = await agent.post('/add-service-centre').send(form);
+
+    expect(confirmation.status).toBe(200);
+    expect(confirmation.text).toContain('You are removing all Service Areas from this location.');
+    expect(confirmation.text).toContain('name="confirmed" value="true"');
+    expect(confirmation.text).toContain(`name="name" value="${form.name}"`);
+    expect(confirmation.text).toContain(`name="regionId" value="${form.regionId}"`);
+    expect(confirmation.text).toContain('href="/add-service-centre">Cancel</a>');
+    expect(create.notCalled).toBe(true);
+
+    const replay = Object.fromEntries(
+      [...confirmation.text.matchAll(/<input type="hidden" name="([^"]+)" value="([^"]*)">/g)].map(
+        ([, name, value]) => [name, value]
+      )
+    );
+    const response = await agent.post('/add-service-centre').send(replay);
+
+    expect(response.status).toBe(200);
+    expect(response.text).toContain('New service centre has been created');
+    expect(create.calledOnce).toBe(true);
+    expect(create.firstCall.args[0]).toEqual({
+      name: serviceCentre.name,
+      open: false,
+      regionId: serviceCentre.regionId,
+      serviceAreaIds: [],
+    });
+  });
+
+  test('duplicate name and confirmed invalid fields still show errors without creating', async () => {
+    stub(ReferenceDataApi.prototype, 'getRegions').resolves(regions);
+    stub(ReferenceDataApi.prototype, 'getServiceAreas').resolves(serviceAreas);
+    stub(CourtApi.prototype, 'getCourtByName').resolves(404);
+    stub(ServiceCentreApi.prototype, 'getServiceCentreByName').resolves({
+      id: '11111111-1111-4111-8111-111111111111',
+      name: 'National Business Centre',
+    } as never);
+    const create = stub(ServiceCentreApi.prototype, 'createServiceCentre');
+    const agent = request.agent(app);
+    const csrfToken = await getCsrfToken(agent);
+
+    const duplicate = await agent.post('/add-service-centre').send({
+      _csrf: csrfToken,
+      name: 'National Business Centre',
+      regionId: regions[0].id,
+    });
+    expect(duplicate.text).toContain('A service centre with the entered name already exists');
+    expect(duplicate.text).not.toContain('name="confirmed"');
+
+    const invalid = await agent.post('/add-service-centre').send({
+      _csrf: csrfToken,
+      name: 'Te',
+      regionId: '',
+      confirmed: 'true',
+    });
+    expect(invalid.text).toContain('There is a problem');
+    expect(invalid.text).not.toContain('name="confirmed"');
+    expect(create.notCalled).toBe(true);
   });
 
   test('rejects a post without a csrf token', async () => {

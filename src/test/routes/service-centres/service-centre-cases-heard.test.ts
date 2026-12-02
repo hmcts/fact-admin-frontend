@@ -83,7 +83,7 @@ describe('Service centre cases heard page', () => {
     });
   });
 
-  test('renders validation error when no areas of law are selected', async () => {
+  test('confirms no cases heard and saves an empty array only after Continue', async () => {
     stub(ServiceCentreApi.prototype, 'getServiceCentreById').resolves({
       id: serviceCentreId,
       name: 'Reading Service Centre',
@@ -101,16 +101,36 @@ describe('Service centre cases heard page', () => {
         selected: true,
       },
     ] as never);
-    const updateStub = stub(ServiceCentreApi.prototype, 'updateServiceCentreAreasOfLaw');
+    const updateStub = stub(ServiceCentreApi.prototype, 'updateServiceCentreAreasOfLaw').resolves(HttpStatusCode.Ok);
 
     const response = await request(app)
       .post(`/service-centres/${serviceCentreId}/edit/cases-heard/success`)
       .type('form')
       .send('');
 
-    expect(response.status).toBe(HttpStatusCode.BadRequest);
-    expect(response.text).toContain('There is a problem');
-    expect(response.text).toContain('Select at least one type of case heard at this service centre.');
+    expect(response.status).toBe(HttpStatusCode.Ok);
+    expect(response.text).toContain('You are removing all Cases Heard from this location.');
+    expect(response.text).toContain('name="confirmed" value="true"');
+    expect(response.text).toContain(`action="/service-centres/${serviceCentreId}/edit/cases-heard/success"`);
+    expect(response.text).toContain(`href="/service-centres/${serviceCentreId}/edit/cases-heard">Cancel</a>`);
     expect(updateStub.notCalled).toBe(true);
+
+    const confirmed = await request(app)
+      .post(`/service-centres/${serviceCentreId}/edit/cases-heard/success`)
+      .send({ confirmed: 'true' });
+    expect(confirmed.status).toBe(HttpStatusCode.Ok);
+    expect(confirmed.text).toContain('Cases heard saved');
+    expect(updateStub.calledOnce).toBe(true);
+    expect(updateStub.firstCall.args[0]).toEqual({ areasOfLaw: [], serviceCentreId });
+  });
+
+  test.each([HttpStatusCode.NotFound, HttpStatusCode.BadGateway])('preserves preflight errors (%s)', async status => {
+    stub(ServiceCentreApi.prototype, 'getServiceCentreById').resolves(status);
+    const update = stub(ServiceCentreApi.prototype, 'updateServiceCentreAreasOfLaw');
+    const response = await request(app).post(`/service-centres/${serviceCentreId}/edit/cases-heard/success`).send({});
+
+    expect(response.status).toBe(status);
+    expect(response.text).not.toContain('name="confirmed"');
+    expect(update.notCalled).toBe(true);
   });
 });

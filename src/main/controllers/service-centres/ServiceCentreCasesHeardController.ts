@@ -43,6 +43,32 @@ export default class ServiceCentreCasesHeardController extends BaseController {
     }
 
     const selectedAreasOfLaw = this.serviceCentreCasesHeardService.getSelectedAreasOfLaw(req.body?.areasOfLaw);
+    if (selectedAreasOfLaw.length === 0 && req.body?.confirmed !== 'true') {
+      const viewModel = await this.serviceCentreCasesHeardService.getCasesHeardPage(
+        serviceCentreId,
+        selectedAreasOfLaw
+      );
+      if (this.renderStatusResponse(res, viewModel, 'service-centre-not-found')) {
+        return;
+      }
+
+      res.render('service-centre-empty-selection-confirm', {
+        breadcrumbs: this.buildCasesHeardBreadcrumbs(
+          serviceCentreId,
+          viewModel.serviceCentreName,
+          'Confirm cases heard'
+        ),
+        cancelHref: `/service-centres/${serviceCentreId}/edit/cases-heard`,
+        form: { areasOfLaw: selectedAreasOfLaw },
+        formAction: `/service-centres/${serviceCentreId}/edit/cases-heard/success`,
+        heading: 'Are you sure you want to save the changes to Cases Heard?',
+        pageTitle: `Confirm cases heard - ${viewModel.serviceCentreName}`,
+        selectionType: 'Cases Heard',
+        serviceCentreName: viewModel.serviceCentreName,
+      });
+      return;
+    }
+
     const saveResult = await this.serviceCentreCasesHeardService.saveCasesHeard(serviceCentreId, selectedAreasOfLaw);
 
     if (saveResult.type === 'validation_error') {

@@ -10,7 +10,6 @@ import { isHttpStatusCode, toValidationErrorRecord } from '../../utils/apiRespon
 import {
   SERVICE_CENTRE_OPEN_MESSAGE,
   SERVICE_CENTRE_REGION_INVALID_MESSAGE,
-  SERVICE_CENTRE_SERVICE_AREA_MESSAGE,
 } from '../../utils/constants/messageConstants';
 import { sortAndSplitIntoColumns } from '../../utils/formHelpers';
 import { getServiceCentreNameValidationErrors } from '../../utils/subjectNameValidation';
@@ -49,6 +48,24 @@ export type ServiceCentreGeneralSaveResult =
       type: 'status';
     };
 
+type ServiceCentreGeneralForm = {
+  id: string;
+  name?: string;
+  open?: boolean;
+  serviceAreaIds?: string[];
+  regionId?: string;
+};
+
+type ServiceCentreGeneralPreparationResult =
+  | Exclude<ServiceCentreGeneralSaveResult, { type: 'saved' }>
+  | {
+      type: 'ready';
+      serviceCentre: ServiceCentre;
+      serviceAreas: ServiceArea[];
+      regions: Region[];
+      viewModel: ServiceCentreGeneralViewModel;
+    };
+
 export class ServiceCentreGeneralService {
   public constructor(
     courtApi = new CourtApi(),
@@ -76,13 +93,37 @@ export class ServiceCentreGeneralService {
     return this.toViewModel(serviceCentreResponse, serviceAreasResponse, regions);
   }
 
-  public async save(model: {
-    id: string;
-    name?: string;
-    open?: boolean;
-    serviceAreaIds?: string[];
-    regionId?: string;
-  }): Promise<ServiceCentreGeneralSaveResult> {
+  public preflight(model: ServiceCentreGeneralForm): Promise<ServiceCentreGeneralPreparationResult> {
+    return this.prepare(model);
+  }
+
+  public async save(model: ServiceCentreGeneralForm): Promise<ServiceCentreGeneralSaveResult> {
+    const prepared = await this.prepare(model);
+    if (prepared.type !== 'ready') {
+      return prepared;
+    }
+
+    const updateResponse = await this.serviceCentreApi.updateServiceCentre(prepared.serviceCentre);
+    if (isHttpStatusCode(updateResponse)) {
+      return { status: updateResponse, type: 'status' };
+    }
+
+    if (updateResponse instanceof Map) {
+      const errors = toValidationErrorRecord(updateResponse);
+
+      return {
+        type: 'validation-error',
+        viewModel: this.toViewModel(prepared.serviceCentre, prepared.serviceAreas, prepared.regions, errors),
+      };
+    }
+
+    return {
+      type: 'saved',
+      viewModel: this.toViewModel(updateResponse, prepared.serviceAreas, prepared.regions),
+    };
+  }
+
+  private async prepare(model: ServiceCentreGeneralForm): Promise<ServiceCentreGeneralPreparationResult> {
     const existingServiceCentre = await this.serviceCentreApi.getServiceCentreById(model.id);
     if (isHttpStatusCode(existingServiceCentre)) {
       return { status: existingServiceCentre, type: 'status' };
@@ -110,7 +151,6 @@ export class ServiceCentreGeneralService {
     const validationErrors = this.validate({
       name: trimmedName,
       open: model.open,
-      serviceAreaIds: model.serviceAreaIds,
       regionIds: regions.map(region => region.id),
       regionId: model.regionId ?? existingServiceCentre.regionId ?? '',
     });
@@ -140,23 +180,12 @@ export class ServiceCentreGeneralService {
       };
     }
 
-    const updateResponse = await this.serviceCentreApi.updateServiceCentre(updatedServiceCentre);
-    if (isHttpStatusCode(updateResponse)) {
-      return { status: updateResponse, type: 'status' };
-    }
-
-    if (updateResponse instanceof Map) {
-      const errors = toValidationErrorRecord(updateResponse);
-
-      return {
-        type: 'validation-error',
-        viewModel: this.toViewModel(updatedServiceCentre, serviceAreasResponse, regions, errors),
-      };
-    }
-
     return {
-      type: 'saved',
-      viewModel: this.toViewModel(updateResponse, serviceAreasResponse, regions),
+      type: 'ready',
+      serviceCentre: updatedServiceCentre,
+      serviceAreas: serviceAreasResponse,
+      regions,
+      viewModel: this.toViewModel(updatedServiceCentre, serviceAreasResponse, regions),
     };
   }
 
@@ -192,7 +221,6 @@ export class ServiceCentreGeneralService {
   private validate(model: {
     name?: string;
     open?: boolean;
-    serviceAreaIds?: string[];
     regionIds: string[];
     regionId: string;
   }): Record<string, string[]> | undefined {
@@ -205,10 +233,6 @@ export class ServiceCentreGeneralService {
 
     if (model.open === undefined || model.open === null) {
       errors.open = [SERVICE_CENTRE_OPEN_MESSAGE];
-    }
-
-    if (!model.serviceAreaIds || model.serviceAreaIds.length === 0) {
-      errors.serviceAreaIds = [SERVICE_CENTRE_SERVICE_AREA_MESSAGE];
     }
 
     if (!model.regionId || model.regionId.length === 0 || !model.regionIds.includes(model.regionId)) {

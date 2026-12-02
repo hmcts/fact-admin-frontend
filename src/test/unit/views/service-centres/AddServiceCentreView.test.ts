@@ -1,6 +1,51 @@
 import { env } from '../../../../testUtils/nunjucksHelper';
 
 describe('Add Service Centre View', () => {
+  test.each(['Service Areas', 'Cases Heard'])(
+    'renders the %s confirmation and editable-field replay',
+    selectionType => {
+      const html = env.render('service-centre-empty-selection-confirm.njk', {
+        csrfToken: 'fresh-token',
+        pagePath: '/service-centres/id/edit/general/success',
+        pageTitle: 'Confirm changes',
+        heading: 'Are you sure?',
+        serviceCentreName: 'Reading & District Centre',
+        selectionType,
+        formAction: '/service-centres/id/edit/general/success',
+        cancelHref: '/service-centres/id/edit/general',
+        form: {
+          name: 'Reading & District Centre',
+          open: false,
+          regionId: 'region',
+          serviceAreaIds: [],
+          areasOfLaw: [],
+          _csrf: 'old-token',
+          confirmed: 'false',
+          unwanted: 'must-not-replay',
+        },
+      });
+
+      expect(html).toContain(`You are removing all ${selectionType} from this location.`);
+      expect(html).toContain(
+        'When you remove this the location will no longer be found using the ‘I do not have the name’ search for citizens. Do you want to do this?'
+      );
+      expect(html).toContain('action="/service-centres/id/edit/general/success"');
+      expect(html).toContain('name="name" value="Reading & District Centre"');
+      expect(html).toContain('name="open" value="false"');
+      expect(html).toContain('name="regionId" value="region"');
+      expect(html.match(/name="_csrf"/g)).toHaveLength(1);
+      expect(html).toContain('name="_csrf" value="fresh-token"');
+      expect(html.match(/name="confirmed"/g)).toHaveLength(1);
+      expect(html).toContain('name="confirmed" value="true"');
+      expect(html).not.toContain('name="serviceAreaIds"');
+      expect(html).not.toContain('name="areasOfLaw"');
+      expect(html).not.toContain('old-token');
+      expect(html).not.toContain('must-not-replay');
+      expect(html).toContain('Continue');
+      expect(html).toContain('href="/service-centres/id/edit/general">Cancel</a>');
+    }
+  );
+
   test('renders the add service centre page', () => {
     const html = env.render('add-service-centre.njk', {
       leftColumnServiceAreaItems: [
