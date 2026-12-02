@@ -162,11 +162,10 @@
   position: absolute;
   z-index: 10;
   bottom: calc(100% + 7px);
-  left: 50%;
+  left: 0;
   width: max-content;
   max-width: 180px;
   padding: 5px 8px;
-  transform: translateX(-50%);
   color: #ffffff;
   background: #0b0c0c;
   font-size: 16px;
