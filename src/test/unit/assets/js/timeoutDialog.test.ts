@@ -422,6 +422,7 @@ describe('timeoutDialog', () => {
   });
 
   test('does not construct BroadcastChannel when tab synchronisation is disabled', () => {
+    jest.useFakeTimers();
     const BroadcastChannelCtor = jest.fn();
 
     const meta = createMetaElement({
@@ -665,6 +666,7 @@ describe('timeoutDialog', () => {
   });
 
   test('does not construct BroadcastChannel when API is unavailable', () => {
+    jest.useFakeTimers();
     const setTimeoutSpy = jest.spyOn(globalThis, 'setTimeout');
 
     (globalThis as { BroadcastChannel?: typeof BroadcastChannel }).BroadcastChannel = undefined;
