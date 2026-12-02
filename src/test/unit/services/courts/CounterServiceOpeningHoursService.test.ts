@@ -553,7 +553,7 @@ describe('CounterServiceOpeningHoursService', () => {
     expect(saveCounterServiceOpeningHours).not.toHaveBeenCalled();
     expect((result as ValidationErrorResult).viewModel.errorSummary).toContainEqual({
       href: '#appointmentEmail',
-      text: 'Enter a valid contact email address',
+      text: 'Enter a valid email address',
     });
   });
 
@@ -608,7 +608,7 @@ describe('CounterServiceOpeningHoursService', () => {
     expect(result.type).toBe('validation_error');
     expect(saveCounterServiceOpeningHours).not.toHaveBeenCalled();
     expect((result as ValidationErrorResult).viewModel.errorSummary).toEqual([
-      { href: '#appointmentPhone', text: 'Enter a phone number in the correct format' },
+      { href: '#appointmentPhone', text: 'Enter a valid phone number (10-20 digits, optional +44, spaces allowed)' },
     ]);
   });
 
