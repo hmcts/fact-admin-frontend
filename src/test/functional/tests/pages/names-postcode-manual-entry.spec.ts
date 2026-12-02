@@ -98,9 +98,11 @@ async function checkManualEntryAndSave(
     await expect(successPanel).toContainText('Address saved');
 
     await listPage.goto(locationId);
+    // The address cell contains every address line, including the postcode.
     const row = listPage.addressesTable.getByRole('row').filter({
-      has: listPage.page.getByRole('cell', { name: POSTCODE, exact: true }),
+      has: listPage.page.getByRole('cell', { name: POSTCODE }),
     });
+    await expect(row).toHaveCount(1);
     await expect(row).toContainText(addressLine1);
     const editHref = await listPage.getSpecificAddressEditLink(POSTCODE);
     const savedAddressId = editHref?.match(/\/find\/([0-9a-f-]+)$/i)?.[1];
