@@ -608,7 +608,7 @@ describe('CounterServiceOpeningHoursService', () => {
     expect(result.type).toBe('validation_error');
     expect(saveCounterServiceOpeningHours).not.toHaveBeenCalled();
     expect((result as ValidationErrorResult).viewModel.errorSummary).toEqual([
-      { href: '#appointmentPhone', text: 'Enter a phone number in the correct format' },
+      { href: '#appointmentPhone', text: 'Enter a valid phone number (10-20 digits, optional +44, spaces allowed)' },
     ]);
   });
 
