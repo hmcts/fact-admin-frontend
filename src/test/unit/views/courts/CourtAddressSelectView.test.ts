@@ -122,6 +122,33 @@ describe.each(['court-address-select.njk', 'service-centre-address-select.njk'])
       expect(html.includes(largeUserMessage)).toBe(postcodeMetadata?.largeUser === true);
     });
 
+    test.each([
+      { largeUser: false, terminated: false },
+      { largeUser: true, terminated: false },
+      { largeUser: false, terminated: true },
+      { largeUser: true, terminated: true },
+    ])('explains only Names manual entry guidance with metadata %j', flags => {
+      const html = env.render(template, {
+        addresses: [],
+        courtId: ids.courtId,
+        serviceCentreId: ids.courtId,
+        postcode: 'EH2 4HH',
+        postcodeMetadata: { ...flags, manualEntryRequired: true },
+        pagePath,
+        pageTitle: 'Select an address',
+      });
+
+      expect(html).toContain(
+        'This postcode is recognised, but no addresses are available. Enter the address manually.'
+      );
+      expect(html).toContain('name="postcode" value="EH2 4HH"');
+      expect(html).toContain('Enter address manually');
+      expect(html).not.toContain('Choose an address');
+      expect(html).not.toContain('No addresses were found for this postcode.');
+      expect(html).not.toContain(largeUserMessage);
+      expect(html).not.toContain(terminatedMessage);
+    });
+
     test('does not show metadata guidance when selectable addresses exist', () => {
       const html = env.render(template, {
         addresses: [{ address: '1 High Street, Bristol, BS1 5AH' }],

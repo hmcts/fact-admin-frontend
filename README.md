@@ -303,3 +303,28 @@ Contributions are welcome. Please keep changes focused, update tests/docs where 
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details
+
+### Recognised postcodes without address records
+
+The address picker accepts `postcodeMetadata.manualEntryRequired` from the data API. When true
+and no address options are returned, court and service-centre flows explain that the postcode is
+recognised but no addresses are available, then offer the existing manual-entry form. The API
+resolves nearby (or postcode-sector) coordinates when the manual address is saved. This does not
+classify the postcode as a small-user postcode or display coordinate-resolution details to admins.
+
+`manualEntryRequired` names the action needed after the exact OS Names fallback, rather than a
+small-user classification: Names does not supply user type, and ordinary small-user postcodes can
+have Places addresses. The flag applies regardless of user type. Large-user and terminated metadata
+can independently require manual entry even when this flag is false.
+
+The browser regression `names-postcode-manual-entry.spec.ts` covers both court and service-centre
+manual entry, save and edit using the live `EH2 4HH` Names fallback. It asserts the metadata guidance,
+absence of address options, postcode preservation and the saved address shown in the list. Run it
+with the existing functional-test SSO and testing-support setup:
+
+```bash
+yarn playwright test src/test/functional/tests/pages/names-postcode-manual-entry.spec.ts
+```
+
+It requires the configured `TEST_URL`, SSO test-user credentials, testing-support API access and live
+OS access. Missing credentials prevent a live run; `--list` only verifies test discovery.
