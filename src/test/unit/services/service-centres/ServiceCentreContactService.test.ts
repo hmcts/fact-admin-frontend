@@ -354,8 +354,8 @@ describe('ServiceCentreContactService', () => {
     expect(result).toEqual({ status: HttpStatusCode.InternalServerError, type: 'save-error' });
     expect(createServiceCentreContactDetail).toHaveBeenCalledWith(serviceCentreId, {
       email: 'enquiries@example.test',
-      explanation: '',
-      explanationCy: '',
+      explanation: undefined,
+      explanationCy: undefined,
       phoneNumber: undefined,
       serviceCentreContactDescriptionId: contactTypeId,
       serviceCentreId,
