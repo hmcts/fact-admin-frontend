@@ -29,3 +29,4 @@ nodejs:
   environment:
     FRONTEND_URL: 'https://${SERVICE_NAME}.preview.platform.hmcts.net' # Override in Flux for Prod
     DATA_API_URL: 'https://fact-data-api-pr-541.preview.platform.hmcts.net/'
+    PUBLIC_FRONTEND_URL: 'https://fact-public-frontend-pr-391.preview.platform.hmcts.net/'
