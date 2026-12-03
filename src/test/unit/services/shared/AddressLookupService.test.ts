@@ -1,5 +1,6 @@
 import { HttpStatusCode } from 'axios';
 
+import { osDataSchema } from '../../../../main/schemas/osDataSchema';
 import { AddressLookupService } from '../../../../main/services/shared/AddressLookupService';
 
 describe('AddressLookupService', () => {
@@ -10,6 +11,7 @@ describe('AddressLookupService', () => {
     { largeUser: true, terminated: false },
     { largeUser: false, terminated: true },
     { largeUser: true, terminated: true },
+    { largeUser: false, terminated: false, manualEntryRequired: true },
   ])('preserves metadata with empty results: %j', async postcodeMetadata => {
     const referenceDataApi = {
       getAddressesForPostcode: jest.fn().mockResolvedValue({ results: [], postcodeMetadata }),
@@ -20,6 +22,15 @@ describe('AddressLookupService', () => {
       addresses: [],
       postcodeMetadata,
     });
+  });
+
+  test('accepts the manual-entry flag in the API response schema', () => {
+    const response = {
+      results: [],
+      postcodeMetadata: { largeUser: false, terminated: false, manualEntryRequired: true },
+    };
+
+    expect(osDataSchema.parse(response)).toEqual(response);
   });
 
   test('returns postcode-not-found validation for a message error', async () => {

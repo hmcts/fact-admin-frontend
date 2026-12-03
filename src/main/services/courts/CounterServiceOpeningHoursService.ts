@@ -6,9 +6,9 @@ import { isHttpStatusCode, isSuccessfulHttpStatus } from '../../utils/apiRespons
 import {
   COUNTER_SERVICE_APPOINTMENT_NEEDED_REQUIRED_MESSAGE,
   COUNTER_SERVICE_ASSISTANCE_REQUIRED_MESSAGE,
-  COUNTER_SERVICE_CONTACT_EMAIL_INVALID_MESSAGE,
   COUNTER_SERVICE_CONTACT_REQUIRED_MESSAGE,
   COUNTER_SERVICE_SAME_TIMES_SELECTION_REQUIRED_MESSAGE,
+  EMAIL_INVALID_MESSAGE,
   OPENING_HOUR_AT_LEAST_ONE_DAY_REQUIRED_MESSAGE,
   OPENING_HOUR_CLOSING_BEFORE_OPENING_MESSAGE,
   OPENING_HOUR_CLOSING_EQUALS_OPENING_MESSAGE,
@@ -341,7 +341,7 @@ export class CounterServiceOpeningHoursService {
         errors.appointmentContact = COUNTER_SERVICE_CONTACT_REQUIRED_MESSAGE;
       }
       if (appointmentEmail && !EMAIL_REGEX.test(appointmentEmail)) {
-        errors.appointmentEmail = COUNTER_SERVICE_CONTACT_EMAIL_INVALID_MESSAGE;
+        errors.appointmentEmail = EMAIL_INVALID_MESSAGE;
       }
       if (appointmentPhone && !PHONE_NUMBER_REGEX.test(appointmentPhone)) {
         errors.appointmentPhone = PHONE_NUMBER_INVALID_MESSAGE;

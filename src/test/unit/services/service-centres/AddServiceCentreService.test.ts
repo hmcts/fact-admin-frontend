@@ -60,7 +60,6 @@ describe('AddServiceCentreService', () => {
     expect(service.validate({ name: '', regionId: '', serviceAreaIds: [] })).toEqual({
       name: ['Enter a name for the service centre'],
       regionId: ['Select a region for the service centre'],
-      serviceAreaIds: ['Please specify the service areas of the service centre'],
     });
   });
 
@@ -70,7 +69,7 @@ describe('AddServiceCentreService', () => {
     expect(service.validate({ name: 'A#', regionId: regions[0].id, serviceAreaIds: [serviceAreas[0].id] })).toEqual({
       name: [
         'Service centre name should be between 5 and 200 characters',
-        'Service centre name must include at least one letter and only include letters, spaces, apostrophes, hyphens, ampersands, and parentheses',
+        'Service centre name must only include letters, numbers, spaces, apostrophes, commas, full stops, hyphens, ampersands, and brackets',
       ],
     });
   });
@@ -103,7 +102,6 @@ describe('AddServiceCentreService', () => {
       errors: {
         name: ['Service centre name should be between 5 and 200 characters'],
         regionId: ['Select a region for the service centre'],
-        serviceAreaIds: ['Please specify the service areas of the service centre'],
       },
       ...unselectedServiceAreaColumns,
       name: 'Te',
@@ -200,6 +198,30 @@ describe('AddServiceCentreService', () => {
       regionId: regions[0].id,
       serviceAreaIds: [serviceAreas[0].id],
     });
+  });
+
+  test('preflight validates an empty submission without creating, and create saves an empty array', async () => {
+    const requests = {
+      createServiceCentre: jest.fn().mockResolvedValue({ ...createdServiceCentre, serviceAreaIds: [] }),
+      getCourtByName: jest.fn().mockResolvedValue(404),
+      getRegions: jest.fn().mockResolvedValue(regions),
+      getServiceAreas: jest.fn().mockResolvedValue(serviceAreas),
+      getServiceCentreByName: jest.fn().mockResolvedValue(404),
+    };
+    const service = new AddServiceCentreService(requests as never, requests as never, requests as never);
+    const form = { name: createdServiceCentre.name, regionId: regions[0].id, serviceAreaIds: [] };
+
+    await expect(service.preflight(form)).resolves.toMatchObject({ ...form, errors: undefined });
+    expect(requests.createServiceCentre).not.toHaveBeenCalled();
+
+    requests.getServiceCentreByName.mockResolvedValueOnce(createdServiceCentre);
+    await expect(service.preflight(form)).resolves.toMatchObject({
+      errors: { name: [`A service centre with the entered name already exists: '${createdServiceCentre.name}'`] },
+    });
+    expect(requests.createServiceCentre).not.toHaveBeenCalled();
+
+    await service.create(form);
+    expect(requests.createServiceCentre).toHaveBeenCalledWith({ ...form, open: false });
   });
 
   test('create maps API validation errors into the add service centre view model', async () => {

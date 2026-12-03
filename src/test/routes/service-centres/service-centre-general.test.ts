@@ -103,7 +103,7 @@ describe('Service centre general page', () => {
     });
   });
 
-  test('renders validation errors when service areas are missing on POST', async () => {
+  test('confirms an empty selection before updating and preserves the submitted general fields', async () => {
     stub(ServiceCentreApi.prototype, 'getServiceCentreById').resolves({
       id: serviceCentreId,
       name: 'Reading Service Centre',
@@ -115,19 +115,71 @@ describe('Service centre general page', () => {
     } as never);
     stub(ReferenceDataApi.prototype, 'getServiceAreas').resolves(serviceAreas as never);
     stub(ReferenceDataApi.prototype, 'getRegions').resolves(regions);
-    const updateServiceCentreStub = stub(ServiceCentreApi.prototype, 'updateServiceCentre');
+    stub(CourtApi.prototype, 'getCourtByName').resolves(HttpStatusCode.NotFound);
+    stub(ServiceCentreApi.prototype, 'getServiceCentreByName').resolves(HttpStatusCode.NotFound);
+    const updateServiceCentreStub = stub(ServiceCentreApi.prototype, 'updateServiceCentre').resolves({
+      id: serviceCentreId,
+      name: 'Updated & Service Centre',
+      open: false,
+      regionId: regions[0].id,
+      serviceAreaIds: [],
+      slug: 'reading-service-centre',
+      warningNotice: null,
+    });
 
     const response = await request(app)
       .post(`/service-centres/${serviceCentreId}/edit/general/success`)
       .type('form')
-      .send(`name=Updated%20Service%20Centre&open=true&regionId=${regions[0].id}`);
+      .send(`name=Updated%20%26%20Service%20Centre&open=false&regionId=${regions[0].id}`);
 
-    expect(response.status).toBe(HttpStatusCode.BadRequest);
-    expect(response.text).toContain('There is a problem');
-    expect(response.text).toContain('Please specify the service areas of the service centre');
-    expect(response.text).toContain('Error: General - Updated Service Centre');
+    expect(response.status).toBe(HttpStatusCode.Ok);
+    expect(response.text).toContain('You are removing all Service Areas from this location.');
+    expect(response.text).toContain('name="name" value="Updated &amp; Service Centre"');
+    expect(response.text).toContain('name="open" value="false"');
+    expect(response.text).toContain(`name="regionId" value="${regions[0].id}"`);
+    expect(response.text).toContain(`href="/service-centres/${serviceCentreId}/edit/general">Cancel</a>`);
     expect(updateServiceCentreStub.notCalled).toBe(true);
+
+    const confirmed = await request(app)
+      .post(`/service-centres/${serviceCentreId}/edit/general/success`)
+      .send({ name: 'Updated & Service Centre', open: 'false', regionId: regions[0].id, confirmed: 'true' });
+    expect(confirmed.status).toBe(HttpStatusCode.Ok);
+    expect(confirmed.text).toContain('General details saved');
+    expect(updateServiceCentreStub.calledOnce).toBe(true);
+    expect(updateServiceCentreStub.firstCall.args[0]).toMatchObject({
+      name: 'Updated & Service Centre',
+      open: false,
+      regionId: regions[0].id,
+      serviceAreaIds: [],
+    });
   });
+
+  test.each([undefined, 'true'])(
+    'validates other fields before warning or saving with confirmed=%s',
+    async confirmed => {
+      stub(ServiceCentreApi.prototype, 'getServiceCentreById').resolves({
+        id: serviceCentreId,
+        name: 'Reading Service Centre',
+        open: true,
+        regionId: regions[0].id,
+        serviceAreaIds: [serviceAreas[0].id],
+      } as never);
+      stub(ReferenceDataApi.prototype, 'getServiceAreas').resolves(serviceAreas);
+      stub(ReferenceDataApi.prototype, 'getRegions').resolves(regions);
+      const update = stub(ServiceCentreApi.prototype, 'updateServiceCentre');
+
+      const response = await request(app)
+        .post(`/service-centres/${serviceCentreId}/edit/general/success`)
+        .send({ name: '', regionId: '', confirmed });
+
+      expect(response.status).toBe(HttpStatusCode.BadRequest);
+      expect(response.text).toContain('Enter a name for the service centre');
+      expect(response.text).toContain('Select whether the service centre is open or closed');
+      expect(response.text).toContain('Please specify the region for this service centre');
+      expect(response.text).not.toContain('name="confirmed"');
+      expect(update.notCalled).toBe(true);
+    }
+  );
 
   test('rejects an update without a csrf token', async () => {
     const updateServiceCentreStub = stub(ServiceCentreApi.prototype, 'updateServiceCentre');
