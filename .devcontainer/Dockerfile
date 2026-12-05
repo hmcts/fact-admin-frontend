@@ -1,5 +1,5 @@
 # node:24.22.0-bookworm
-FROM node@sha256:14078204b6bb268c107ceff6d3c43f45a888105e5c2b18b14c32b3409d93a1b0
+FROM node@sha256:7cac8c49096be811e6fd4b965ace0998580f863837b09ad882cc236c461ac48a
 
 USER root
 
