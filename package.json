@@ -129,7 +129,7 @@
     "@opentelemetry/instrumentation-http": "0.301.2",
     "@azure/msal-node": "7.2.4",
     "joi": "17.13.9",
-    "minimatch": "11.0.9",
+    "minimatch": "11.0.10",
     "@babel/core": "8.1.5",
     "@humanfs/node": "0.17.0",
     "@ungap/structured-clone": "1.4.0",
