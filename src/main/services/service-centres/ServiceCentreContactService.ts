@@ -217,8 +217,8 @@ export class ServiceCentreContactService {
       formErrors,
       formValues,
       payload: {
-        explanation: formValues.contactExplanation,
-        explanationCy: formValues.contactExplanationCy,
+        explanation: formValues.contactExplanation || undefined,
+        explanationCy: formValues.contactExplanationCy || undefined,
         email: selectedContactMethods.includes('email') ? contactEmail : undefined,
         phoneNumber: selectedContactMethods.includes('phone') ? contactTelephone : undefined,
         serviceCentreContactDescriptionId: selectedContactTypeId,
