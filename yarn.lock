@@ -3224,13 +3224,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ministryofjustice/frontend@npm:12.0.1":
-  version: 12.0.1
-  resolution: "@ministryofjustice/frontend@npm:12.0.1"
+"@ministryofjustice/frontend@npm:12.0.2":
+  version: 12.0.2
+  resolution: "@ministryofjustice/frontend@npm:12.0.2"
   peerDependencies:
     govuk-frontend: ^6.2.0
     moment: ^2.31.0
-  checksum: 10/8035af5294858bb53bcb704c2332dbf9f283e1b4d38e1f659b0d036c6c65cbc859b00791605afc3793304ac8d4497fbe449e52dd1cff460f6125982c25273580
+  checksum: 10/7229e40e11f164ee51ebabc880aee99575f35ca7bdca2e249ab75e999749e6947cfe28371fb2ab57aee2ee80013bc09a1a9be6ddd187aac0d4e7db54eca1c118
   languageName: node
   linkType: hard
 
@@ -9227,7 +9227,7 @@ __metadata:
     "@hmcts/nodejs-logging": "npm:4.0.4"
     "@hmcts/playwright-common": "npm:1.1.8"
     "@hmcts/properties-volume": "npm:1.4.1"
-    "@ministryofjustice/frontend": "npm:12.0.1"
+    "@ministryofjustice/frontend": "npm:12.0.2"
     "@playwright/test": "npm:1.65.1"
     "@types/babel__preset-env": "npm:7.10.0"
     "@types/chai": "npm:5.2.3"
