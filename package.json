@@ -137,7 +137,7 @@
     "baseline-browser-mapping": "2.11.43",
     "browserslist": "4.29.6",
     "eslint": "10.15.0",
-    "glob": "14.0.7",
+    "glob": "14.0.9",
     "handlebars": "4.7.10",
     "html-minifier": "5.3.0",
     "html-encoding-sniffer": "7.0.0",
