@@ -1,9 +1,9 @@
-import { expect, test } from '../../fixtures';
-import { withCreatedServiceCentre } from '../../helpers/testSupport';
 import {
   CONTACT_EXPLANATION_MAX_LENGTH_MESSAGE,
   CONTACT_WELSH_TRANSLATION_MAX_LENGTH_MESSAGE,
 } from '../../../../main/utils/constants/messageConstants';
+import { expect, test } from '../../fixtures';
+import { withCreatedServiceCentre } from '../../helpers/testSupport';
 
 test.describe(
   'Service Centre Edit Contact Details',
