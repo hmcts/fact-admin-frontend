@@ -2,6 +2,7 @@ import { HttpStatusCode } from 'axios';
 
 import { Region } from '../../../../main/schemas/regionSchema';
 import { ServiceCentreGeneralService } from '../../../../main/services/service-centres/ServiceCentreGeneralService';
+import { SERVICE_CENTRE_NAME_LENGTH_ERROR } from '../../../../main/utils/constants/messageConstants';
 
 describe('ServiceCentreGeneralService', () => {
   const serviceCentre = {
@@ -323,7 +324,7 @@ describe('ServiceCentreGeneralService', () => {
     }
 
     expect(result.viewModel.errors?.name).toEqual([
-      'Service centre name should be between 5 and 200 characters',
+      SERVICE_CENTRE_NAME_LENGTH_ERROR,
       'Service centre name must only include letters, numbers, spaces, apostrophes, commas, full stops, hyphens, ampersands, and brackets',
     ]);
     expect(requests.updateServiceCentre).not.toHaveBeenCalled();

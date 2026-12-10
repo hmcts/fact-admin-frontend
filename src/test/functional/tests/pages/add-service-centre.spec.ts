@@ -1,3 +1,4 @@
+import { SERVICE_CENTRE_NAME_LENGTH_ERROR } from '../../../../main/utils/constants/messageConstants';
 import { expect, test } from '../../fixtures';
 import { createTestCourt } from '../../helpers/courtTestData';
 import { withTestLocationPrefix } from '../../helpers/testSupport';
@@ -54,9 +55,7 @@ test.describe(
       await addServiceCentrePage.addServiceCentreButton.click();
 
       await expect(addServiceCentrePage.errorSummary).toBeVisible();
-      await expect(addServiceCentrePage.mainContent.content).toContainText(
-        'Service centre name should be between 5 and 200 characters'
-      );
+      await expect(addServiceCentrePage.mainContent.content).toContainText(SERVICE_CENTRE_NAME_LENGTH_ERROR);
     });
 
     test('shows validation error when service centre name contains invalid characters', async ({

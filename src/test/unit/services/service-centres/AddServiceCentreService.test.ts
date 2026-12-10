@@ -1,4 +1,8 @@
 import { AddServiceCentreService } from '../../../../main/services/service-centres/AddServiceCentreService';
+import {
+  SERVICE_CENTRE_NAME_LENGTH_ERROR,
+  TEXT_FIELD_INVALID_CHARACTERS_MESSAGE,
+} from '../../../../main/utils/constants/messageConstants';
 
 describe('AddServiceCentreService', () => {
   const regions = [{ country: 'england', id: '22222222-2222-4222-8222-222222222222', name: 'South East' }];
@@ -67,10 +71,7 @@ describe('AddServiceCentreService', () => {
     const service = new AddServiceCentreService();
 
     expect(service.validate({ name: 'A#', regionId: regions[0].id, serviceAreaIds: [serviceAreas[0].id] })).toEqual({
-      name: [
-        'Service centre name should be between 5 and 200 characters',
-        'Service centre name must only include letters, numbers, spaces, apostrophes, commas, full stops, hyphens, ampersands, and brackets',
-      ],
+      name: [SERVICE_CENTRE_NAME_LENGTH_ERROR, `Service centre name ${TEXT_FIELD_INVALID_CHARACTERS_MESSAGE}`],
     });
   });
 
@@ -84,7 +85,7 @@ describe('AddServiceCentreService', () => {
         serviceAreaIds: [serviceAreas[0].id],
       })
     ).toEqual({
-      name: ['Service centre name should be between 5 and 200 characters'],
+      name: [SERVICE_CENTRE_NAME_LENGTH_ERROR],
     });
   });
 
@@ -100,7 +101,7 @@ describe('AddServiceCentreService', () => {
 
     await expect(service.create({ name: 'Te', regionId: '', serviceAreaIds: [] })).resolves.toEqual({
       errors: {
-        name: ['Service centre name should be between 5 and 200 characters'],
+        name: [SERVICE_CENTRE_NAME_LENGTH_ERROR],
         regionId: ['Select a region for the service centre'],
       },
       ...unselectedServiceAreaColumns,
