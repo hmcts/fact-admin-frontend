@@ -1,4 +1,5 @@
 import { AddCourtService } from '../../../../main/services/courts/AddCourtService';
+import { COURT_NAME_LENGTH_ERROR } from '../../../../main/utils/constants/messageConstants';
 
 describe('AddCourtService', () => {
   const regions = [{ country: 'england', id: '22222222-2222-4222-8222-222222222222', name: 'South East' }];
@@ -62,7 +63,7 @@ describe('AddCourtService', () => {
     const service = new AddCourtService();
 
     expect(service.validate({ name: 'Test', regionId: regions[0].id })).toEqual({
-      name: ['Court name should be between 5 and 200 characters'],
+      name: [COURT_NAME_LENGTH_ERROR],
     });
   });
 
@@ -70,7 +71,7 @@ describe('AddCourtService', () => {
     const service = new AddCourtService();
 
     expect(service.validate({ name: ' Test ', regionId: regions[0].id })).toEqual({
-      name: ['Court name should be between 5 and 200 characters'],
+      name: [COURT_NAME_LENGTH_ERROR],
     });
   });
 
@@ -104,7 +105,7 @@ describe('AddCourtService', () => {
 
     await expect(service.create({ name: 'Test', regionId: '' })).resolves.toEqual({
       errors: {
-        name: ['Court name should be between 5 and 200 characters'],
+        name: [COURT_NAME_LENGTH_ERROR],
         regionId: ['Select a region for the court'],
       },
       name: 'Test',
