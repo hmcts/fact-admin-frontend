@@ -1,9 +1,11 @@
 import { validate } from '../../../main/utils/accessibilityValidationConfig';
 import {
+  ACCESSIBLE_TOILET_DESCRIPTION_MAX_LENGTH_MESSAGE,
   COURT_ACCESSIBILITY_LIFT_DOOR_WIDTH_MAX_MESSAGE,
   COURT_ACCESSIBILITY_LIFT_DOOR_WIDTH_MIN_MESSAGE,
   COURT_ACCESSIBILITY_LIFT_WEIGHT_LIMIT_MAX_MESSAGE,
   COURT_ACCESSIBILITY_LIFT_WEIGHT_LIMIT_MIN_MESSAGE,
+  WELSH_ACCESSIBLE_TOILET_DESCRIPTION_MAX_LENGTH_MESSAGE,
 } from '../../../main/utils/constants/messageConstants';
 
 describe('accessibilityValidationConfig.validate', () => {
@@ -229,7 +231,7 @@ describe('accessibilityValidationConfig.validate', () => {
 
     expect(result).toEqual(
       expect.objectContaining({
-        accessibleToiletDescription: ['Accessible toilet description must not exceed 250 characters'],
+        accessibleToiletDescription: [ACCESSIBLE_TOILET_DESCRIPTION_MAX_LENGTH_MESSAGE],
       })
     );
   });
@@ -251,7 +253,7 @@ describe('accessibilityValidationConfig.validate', () => {
 
     expect(result).toEqual(
       expect.objectContaining({
-        accessibleToiletDescriptionCy: ['Welsh accessible toilet description must not exceed 250 characters'],
+        accessibleToiletDescriptionCy: [WELSH_ACCESSIBLE_TOILET_DESCRIPTION_MAX_LENGTH_MESSAGE],
       })
     );
   });
