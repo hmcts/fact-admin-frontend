@@ -1,6 +1,8 @@
 import config from 'config';
 import type { Application } from 'express';
-import { type RedisClientType, createClient } from 'redis';
+import { type RedisClientType, type RedisClusterType, createClient, createCluster } from 'redis';
+
+type RedisClient = RedisClientType | RedisClusterType;
 
 type Logger = {
   info: (message: string) => void;
@@ -20,7 +22,7 @@ class RedisSessionStore {
   private readonly prefix = 'sess:';
 
   public constructor(
-    private readonly client: RedisClientType,
+    private readonly client: RedisClient,
     private readonly logger: Logger
   ) {}
 
@@ -105,22 +107,27 @@ export class RedisModule {
       throw new Error('REDIS_HOST and REDIS_PORT must be set as environment variables or mounted Key Vault secrets');
     }
 
-    let connectionString: string;
-    if (process.env.REDIS_LOCAL) {
-      // for running local dev environment (i.e. 'start:dev' profile)
-      connectionString = `redis://:${password}@${host}:${port}`;
-    } else {
-      // double s is required when using TLS connection (i.e. 'start' profile)
-      connectionString = `rediss://:${password}@${host}:${port}`;
-    }
+    const clusterEnabled = process.env.REDIS_CLUSTER === 'true';
 
-    const client: RedisClientType = createClient({
-      url: connectionString,
+    // Local Docker Redis has no TLS; Azure Redis requires it
+    const useTls = !process.env.REDIS_LOCAL;
+
+    const clientOptions = {
+      ...(password ? { password } : {}),
       pingInterval: 300000,
       socket: {
+        host,
+        port,
         connectTimeout: 10000,
+        ...(useTls ? { tls: true as const, servername: host } : {}),
       },
-    });
+    };
+
+    this.logger.info(clusterEnabled ? 'Redis: using cluster client' : 'Redis: using standalone client');
+
+    const client: RedisClient = clusterEnabled
+      ? createCluster({ rootNodes: [clientOptions], defaults: clientOptions })
+      : createClient(clientOptions);
 
     client.on('error', error => {
       this.logger.error('Redis client error', error);

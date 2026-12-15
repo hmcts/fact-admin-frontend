@@ -9,9 +9,11 @@ const mockRedisClient = {
   set: jest.fn(),
 };
 const mockCreateClient = jest.fn(() => mockRedisClient);
+const mockCreateCluster = jest.fn(() => mockRedisClient);
 
 jest.mock('redis', () => ({
   createClient: mockCreateClient,
+  createCluster: mockCreateCluster,
 }));
 
 import { RedisModule } from '../../../../main/modules/redis/RedisModule';
@@ -24,6 +26,7 @@ type SessionStore = {
 
 describe('RedisModule', () => {
   const originalRedisEnv = {
+    REDIS_CLUSTER: process.env.REDIS_CLUSTER,
     REDIS_HOST: process.env.REDIS_HOST,
     REDIS_LOCAL: process.env.REDIS_LOCAL,
     REDIS_PASSWORD: process.env.REDIS_PASSWORD,
@@ -37,6 +40,7 @@ describe('RedisModule', () => {
 
   beforeEach(() => {
     mockCreateClient.mockReset().mockReturnValue(mockRedisClient);
+    mockCreateCluster.mockReset().mockReturnValue(mockRedisClient);
     for (const method of Object.values(mockRedisClient)) {
       method.mockReset();
     }
@@ -45,6 +49,7 @@ describe('RedisModule', () => {
     process.env.REDIS_PASSWORD = 'password';
     process.env.REDIS_PORT = '6379';
     delete process.env.REDIS_LOCAL;
+    delete process.env.REDIS_CLUSTER;
   });
 
   afterEach(() => {
@@ -52,6 +57,7 @@ describe('RedisModule', () => {
   });
 
   afterAll(() => {
+    restoreEnvironmentVariable('REDIS_CLUSTER', originalRedisEnv.REDIS_CLUSTER);
     restoreEnvironmentVariable('REDIS_HOST', originalRedisEnv.REDIS_HOST);
     restoreEnvironmentVariable('REDIS_LOCAL', originalRedisEnv.REDIS_LOCAL);
     restoreEnvironmentVariable('REDIS_PASSWORD', originalRedisEnv.REDIS_PASSWORD);
@@ -64,12 +70,17 @@ describe('RedisModule', () => {
     await flushPromises();
 
     expect(mockCreateClient).toHaveBeenCalledWith({
-      url: 'rediss://:password@redis.test:6379',
+      password: 'password',
       pingInterval: 300000,
       socket: {
+        host: 'redis.test',
+        port: 6379,
         connectTimeout: 10000,
+        tls: true,
+        servername: 'redis.test',
       },
     });
+    expect(mockCreateCluster).not.toHaveBeenCalled();
     expect(app.locals.redisClient).toBe(mockRedisClient);
     expect(app.locals.sessionStore).toBeDefined();
     expect(logger.info).toHaveBeenCalledWith('Redis connected to redis.test:6379');
@@ -83,7 +94,14 @@ describe('RedisModule', () => {
 
     enableRedis();
 
-    expect(mockCreateClient).toHaveBeenCalledWith(expect.objectContaining({ url: 'redis://:@redis.test:6379' }));
+    expect(mockCreateClient).toHaveBeenCalledWith({
+      pingInterval: 300000,
+      socket: {
+        host: 'redis.test',
+        port: 6379,
+        connectTimeout: 10000,
+      },
+    });
   });
 
   test('uses mounted Key Vault secrets when environment configuration is absent', () => {
@@ -103,8 +121,38 @@ describe('RedisModule', () => {
     enableRedis();
 
     expect(mockCreateClient).toHaveBeenCalledWith(
-      expect.objectContaining({ url: 'rediss://:key-vault-password@redis.key-vault.test:6380' })
+      expect.objectContaining({
+        password: 'key-vault-password',
+        socket: expect.objectContaining({
+          host: 'redis.key-vault.test',
+          port: 6380,
+          tls: true,
+        }),
+      })
     );
+  });
+
+  test('creates a cluster client when Redis cluster mode is enabled', () => {
+    process.env.REDIS_CLUSTER = 'true';
+
+    enableRedis();
+
+    const expectedOptions = {
+      password: 'password',
+      pingInterval: 300000,
+      socket: {
+        host: 'redis.test',
+        port: 6379,
+        connectTimeout: 10000,
+        tls: true,
+        servername: 'redis.test',
+      },
+    };
+    expect(mockCreateCluster).toHaveBeenCalledWith({
+      rootNodes: [expectedOptions],
+      defaults: expectedOptions,
+    });
+    expect(mockCreateClient).not.toHaveBeenCalled();
   });
 
   test('rejects missing Redis host or port configuration', () => {
