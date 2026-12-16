@@ -1,4 +1,12 @@
 import { validate } from '../../../main/utils/accessibilityValidationConfig';
+import {
+  ACCESSIBLE_TOILET_DESCRIPTION_MAX_LENGTH_MESSAGE,
+  COURT_ACCESSIBILITY_LIFT_DOOR_WIDTH_MAX_MESSAGE,
+  COURT_ACCESSIBILITY_LIFT_DOOR_WIDTH_MIN_MESSAGE,
+  COURT_ACCESSIBILITY_LIFT_WEIGHT_LIMIT_MAX_MESSAGE,
+  COURT_ACCESSIBILITY_LIFT_WEIGHT_LIMIT_MIN_MESSAGE,
+  WELSH_ACCESSIBLE_TOILET_DESCRIPTION_MAX_LENGTH_MESSAGE,
+} from '../../../main/utils/constants/messageConstants';
 
 describe('accessibilityValidationConfig.validate', () => {
   test('returns required errors for missing core fields', () => {
@@ -68,8 +76,8 @@ describe('accessibilityValidationConfig.validate', () => {
 
     expect(tooSmall).toEqual(
       expect.objectContaining({
-        liftDoorWidth: ['Lift door width needs to be over 1cm'],
-        liftDoorLimit: ['Lift weight limit should be at least 1kg'],
+        liftDoorWidth: [COURT_ACCESSIBILITY_LIFT_DOOR_WIDTH_MIN_MESSAGE],
+        liftDoorLimit: [COURT_ACCESSIBILITY_LIFT_WEIGHT_LIMIT_MIN_MESSAGE],
       })
     );
 
@@ -86,8 +94,8 @@ describe('accessibilityValidationConfig.validate', () => {
 
     expect(tooLarge).toEqual(
       expect.objectContaining({
-        liftDoorWidth: ['Lift door width needs to be under 1000cm'],
-        liftDoorLimit: ['Lift weight limit should be at most 10000kg'],
+        liftDoorWidth: [COURT_ACCESSIBILITY_LIFT_DOOR_WIDTH_MAX_MESSAGE],
+        liftDoorLimit: [COURT_ACCESSIBILITY_LIFT_WEIGHT_LIMIT_MAX_MESSAGE],
       })
     );
   });
@@ -223,7 +231,7 @@ describe('accessibilityValidationConfig.validate', () => {
 
     expect(result).toEqual(
       expect.objectContaining({
-        accessibleToiletDescription: ['Accessible toilet description must not exceed 250 characters'],
+        accessibleToiletDescription: [ACCESSIBLE_TOILET_DESCRIPTION_MAX_LENGTH_MESSAGE],
       })
     );
   });
@@ -245,7 +253,7 @@ describe('accessibilityValidationConfig.validate', () => {
 
     expect(result).toEqual(
       expect.objectContaining({
-        accessibleToiletDescriptionCy: ['Welsh accessible toilet description must not exceed 250 characters'],
+        accessibleToiletDescriptionCy: [WELSH_ACCESSIBLE_TOILET_DESCRIPTION_MAX_LENGTH_MESSAGE],
       })
     );
   });

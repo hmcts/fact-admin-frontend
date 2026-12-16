@@ -1,3 +1,7 @@
+import {
+  COURT_NAME_LENGTH_ERROR,
+  TEXT_FIELD_INVALID_CHARACTERS_MESSAGE,
+} from '../../../../main/utils/constants/messageConstants';
 import { expect, test } from '../../fixtures';
 import { withTestCourtPrefix } from '../../helpers/testSupport';
 
@@ -84,7 +88,7 @@ test.describe(
       await addCourtPage.addCourtButton.click();
 
       await expect(addCourtPage.errorSummary).toBeVisible();
-      await expect(addCourtPage.mainContent.content).toContainText('Court name should be between 5 and 200 characters');
+      await expect(addCourtPage.mainContent.content).toContainText(COURT_NAME_LENGTH_ERROR);
     });
 
     test('shows validation error when court name contains invalid characters', async ({ addCourtPage }) => {
@@ -95,7 +99,7 @@ test.describe(
 
       await expect(addCourtPage.errorSummary).toBeVisible();
       await expect(addCourtPage.mainContent.content).toContainText(
-        'Court name must only include letters, numbers, spaces, apostrophes, commas, full stops, hyphens, ampersands, and brackets'
+        `Court name ${TEXT_FIELD_INVALID_CHARACTERS_MESSAGE}`
       );
     });
 
