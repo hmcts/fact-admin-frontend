@@ -5,7 +5,7 @@ locals {
 
 data "azurerm_subnet" "core_infra_redis_subnet" {
   count                = length(local.managed_redis_instances)
-  name                 = "core-infra-subnet-1-${var.env}"
+  name                 = "core-infra-subnet-2-${var.env}"
   virtual_network_name = "core-infra-vnet-${var.env}"
   resource_group_name  = "core-infra-${var.env}"
 }
