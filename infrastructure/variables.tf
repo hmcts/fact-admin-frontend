@@ -52,7 +52,7 @@ variable "key_vault_resource_group_name" {
 variable "private_dns_subscription_id" {
   type        = string
   default     = "1baf5470-1c3e-40d3-a6f7-74bfbce4b348"
-  description = "Subscription ID containing the private DNS zone for managed Redis private endpoints."
+  description = "Subscription ID containing the shared private DNS zones for private endpoints."
 }
 
 variable "managed_redis_sku_name" {
