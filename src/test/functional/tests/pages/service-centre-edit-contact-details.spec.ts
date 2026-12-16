@@ -1,3 +1,7 @@
+import {
+  CONTACT_EXPLANATION_MAX_LENGTH_MESSAGE,
+  CONTACT_WELSH_TRANSLATION_MAX_LENGTH_MESSAGE,
+} from '../../../../main/utils/constants/messageConstants';
 import { expect, test } from '../../fixtures';
 import { withCreatedServiceCentre } from '../../helpers/testSupport';
 
@@ -284,7 +288,7 @@ test.describe(
           await serviceCentreContactDetailsPage.explanationCyInput.fill('Esboniad Cymraeg dilys');
           await serviceCentreContactDetailsPage.save();
 
-          const expectedError = 'Explanation must be 250 characters or fewer';
+          const expectedError = CONTACT_EXPLANATION_MAX_LENGTH_MESSAGE;
 
           await expect(serviceCentreContactDetailsPage.errorSummary).toBeVisible();
           await expect(serviceCentreContactDetailsPage.errorSummary).toContainText(expectedError);
@@ -313,7 +317,7 @@ test.describe(
           await serviceCentreContactDetailsPage.explanationCyInput.fill(tooLongExplanation);
           await serviceCentreContactDetailsPage.save();
 
-          const expectedError = 'Welsh translation must be 250 characters or fewer';
+          const expectedError = CONTACT_WELSH_TRANSLATION_MAX_LENGTH_MESSAGE;
 
           await expect(serviceCentreContactDetailsPage.errorSummary).toBeVisible();
           await expect(serviceCentreContactDetailsPage.errorSummary).toContainText(expectedError);
