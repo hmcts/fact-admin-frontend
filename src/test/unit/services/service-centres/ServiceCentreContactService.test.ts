@@ -3,6 +3,7 @@ import { HttpStatusCode } from 'axios';
 import { ReferenceDataApi } from '../../../../main/requests/ReferenceDataApi';
 import { ServiceCentreApi } from '../../../../main/requests/ServiceCentreApi';
 import { ServiceCentreContactService } from '../../../../main/services/service-centres/ServiceCentreContactService';
+import { CONTACT_WELSH_TRANSLATION_MAX_LENGTH_MESSAGE } from '../../../../main/utils/constants/messageConstants';
 
 describe('ServiceCentreContactService', () => {
   const serviceCentreId = '11111111-1111-4111-8111-111111111111';
@@ -311,7 +312,7 @@ describe('ServiceCentreContactService', () => {
       'Welsh translation must only include letters, numbers, spaces, apostrophes, commas, full stops, hyphens, ampersands, and brackets'
     );
     expect(welshTooLong.formViewModel.formErrors.contactExplanationCy).toBe(
-      'Welsh translation must be 250 characters or fewer'
+      CONTACT_WELSH_TRANSLATION_MAX_LENGTH_MESSAGE
     );
   });
 

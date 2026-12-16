@@ -3,6 +3,10 @@ import { HttpStatusCode } from 'axios';
 import { CourtApi } from '../../../../main/requests/CourtApi';
 import { ReferenceDataApi } from '../../../../main/requests/ReferenceDataApi';
 import { CourtContactService } from '../../../../main/services/courts/CourtContactService';
+import {
+  CONTACT_EXPLANATION_MAX_LENGTH_MESSAGE,
+  CONTACT_WELSH_TRANSLATION_MAX_LENGTH_MESSAGE,
+} from '../../../../main/utils/constants/messageConstants';
 
 const courtId = '11111111-1111-4111-8111-111111111111';
 const contactTypeId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
@@ -84,10 +88,10 @@ describe('CourtContactService submitContactDetailFlow', () => {
       throw new Error('Expected validation-error outcome');
     }
 
-    expect(result.formViewModel.formErrors.contactExplanation).toBe('Explanation must be 250 characters or fewer');
+    expect(result.formViewModel.formErrors.contactExplanation).toBe(CONTACT_EXPLANATION_MAX_LENGTH_MESSAGE);
     expect(result.formViewModel.errorSummary).toContainEqual({
       href: '#contact-explanation',
-      text: 'Explanation must be 250 characters or fewer',
+      text: CONTACT_EXPLANATION_MAX_LENGTH_MESSAGE,
     });
     expect(getContactDescriptionTypesSpy).toHaveBeenCalledTimes(1);
     expect(createCourtContactDetailSpy).not.toHaveBeenCalled();
@@ -416,7 +420,7 @@ describe('CourtContactService submitContactDetailFlow', () => {
       },
       courtId
     );
-    expect(welshTooLong.formErrors.contactExplanationCy).toBe('Welsh translation must be 250 characters or fewer');
+    expect(welshTooLong.formErrors.contactExplanationCy).toBe(CONTACT_WELSH_TRANSLATION_MAX_LENGTH_MESSAGE);
   });
 
   test('returns fallback save-error when save result is undefined', async () => {
