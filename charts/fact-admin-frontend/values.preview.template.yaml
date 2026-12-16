@@ -28,3 +28,4 @@ nodejs:
           alias: API_APP_REG_ID
   environment:
     FRONTEND_URL: 'https://${SERVICE_NAME}.preview.platform.hmcts.net' # Override in Flux for Prod
+    REDIS_CLUSTER: 'false'

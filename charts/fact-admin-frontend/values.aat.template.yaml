@@ -29,3 +29,4 @@ nodejs:
           alias: API_APP_REG_ID
   environment:
     FRONTEND_URL: 'https://fact-admin-frontend-staging.aat.platform.hmcts.net'
+    REDIS_CLUSTER: 'false'
