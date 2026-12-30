@@ -153,7 +153,7 @@
     "@modelcontextprotocol/sdk": "1.32.2",
     "@hono/node-server": "2.1.13",
     "@sentry/node": "11.14.0",
-    "basic-ftp": "6.2.6",
+    "basic-ftp": "6.2.8",
     "fast-uri": "4.2.4",
     "hono": "4.13.24",
     "multer": "2.5.0",
