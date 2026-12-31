@@ -104,6 +104,64 @@ describe('Service centre general page', () => {
     });
   });
 
+  test('shows an error when no catchment type is selected', async () => {
+    stub(ServiceCentreApi.prototype, 'getServiceCentreById').resolves({
+      id: serviceCentreId,
+      name: 'Reading Service Centre',
+      open: true,
+      regionId: regions[0].id,
+      serviceAreaIds: [serviceAreas[0].id],
+      slug: 'reading-service-centre',
+      warningNotice: null,
+    } as never);
+    stub(ReferenceDataApi.prototype, 'getServiceAreas').resolves(serviceAreas as never);
+    stub(ReferenceDataApi.prototype, 'getRegions').resolves(regions);
+    stub(CourtApi.prototype, 'getCourtByName').resolves(HttpStatusCode.NotFound);
+    stub(ServiceCentreApi.prototype, 'getServiceCentreByName').resolves(HttpStatusCode.NotFound);
+    const updateServiceCentreStub = stub(ServiceCentreApi.prototype, 'updateServiceCentre').resolves({
+      id: serviceCentreId,
+      name: 'Updated Service Centre',
+      open: false,
+      regionId: regions[0].id,
+      catchmentType: 'REGIONAL',
+      serviceAreaIds: [serviceAreas[1].id],
+      slug: 'updated-service-centre',
+      warningNotice: null,
+    } as never);
+
+    const response = await request(app)
+      .post(`/service-centres/${serviceCentreId}/edit/general/success`)
+      .type('form')
+      .send(
+        `name=Updated%20Service%20Centre&open=false&serviceAreaIds=${serviceAreas[1].id}&regionId=${regions[0].id}`
+      );
+
+    expect(response.status).toBe(HttpStatusCode.BadRequest);
+    expect(response.text).toContain('Select whether this service centre is national, regional or local');
+    expect(updateServiceCentreStub.notCalled).toBe(true);
+  });
+
+  test('selects the saved catchment type', async () => {
+    stub(ServiceCentreApi.prototype, 'getServiceCentreById').resolves({
+      id: serviceCentreId,
+      name: 'Reading Service Centre',
+      open: true,
+      regionId: regions[0].id,
+      catchmentType: 'REGIONAL',
+      serviceAreaIds: [serviceAreas[0].id],
+      slug: 'reading-service-centre',
+      warningNotice: null,
+    } as never);
+    stub(ReferenceDataApi.prototype, 'getServiceAreas').resolves(serviceAreas as never);
+    stub(ReferenceDataApi.prototype, 'getRegions').resolves(regions);
+
+    const response = await request(app).get(`/service-centres/${serviceCentreId}/edit/general`);
+
+    expect(response.status).toBe(HttpStatusCode.Ok);
+    expect(response.text).toMatch(/name="catchmentType"[^>]*value="REGIONAL"[^>]*checked>/);
+    expect(response.text).not.toMatch(/name="catchmentType"[^>]*value="NATIONAL"[^>]*checked>/);
+  });
+
   test('confirms an empty selection before updating and preserves the submitted general fields', async () => {
     stub(ServiceCentreApi.prototype, 'getServiceCentreById').resolves({
       id: serviceCentreId,

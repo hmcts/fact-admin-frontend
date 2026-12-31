@@ -83,6 +83,21 @@ describe('AddServiceCentreService', () => {
     });
   });
 
+  test('rejects a missing or invalid catchment type', () => {
+    const service = new AddServiceCentreService();
+    const form = {
+      name: 'National Business Centre',
+      regionId: regions[0].id,
+      serviceAreaIds: [serviceAreas[0].id],
+    };
+    const expectedErrors = {
+      catchmentType: ['Select whether this service centre is national, regional or local'],
+    };
+
+    expect(service.validate(form)).toEqual(expectedErrors);
+    expect(service.validate({ ...form, catchmentType: 'INVALID' })).toEqual(expectedErrors);
+  });
+
   test('validates long service centre names over 200 characters', () => {
     const service = new AddServiceCentreService();
 

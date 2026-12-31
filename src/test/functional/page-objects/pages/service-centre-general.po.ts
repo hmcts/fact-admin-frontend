@@ -21,7 +21,7 @@ export class ServiceCentreGeneralPage extends Base {
     this.nameInput = this.page.getByLabel('Service centre name');
     this.openRadio = this.page.getByRole('radio', { name: 'Open' });
     this.closedRadio = this.page.getByRole('radio', { name: 'Closed' });
-    this.regionSelect = this.page.getByLabel('Region');
+    this.regionSelect = this.page.getByLabel('Region', { exact: true });
     this.serviceAreaCheckboxes = this.page.locator('input[name="serviceAreaIds"]');
     this.saveButton = this.page.getByRole('button', { name: 'Save' });
     this.successPanel = this.page.locator('.govuk-panel--confirmation');
