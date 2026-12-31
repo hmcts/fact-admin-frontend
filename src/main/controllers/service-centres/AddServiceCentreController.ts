@@ -22,6 +22,7 @@ export default class AddServiceCentreController extends BaseController {
 
     res.render('add-service-centre', {
       ...viewModel,
+      catchmentType: 'NATIONAL',
       breadcrumbs: buildPageBreadcrumbs('Add new service centre'),
     });
   }
@@ -31,6 +32,7 @@ export default class AddServiceCentreController extends BaseController {
     const form = {
       name: req.body?.name ?? undefined,
       regionId: req.body?.regionId ?? undefined,
+      catchmentType: req.body?.catchmentType ?? undefined,
       serviceAreaIds: this.getSelectedServiceAreaIds(req.body?.serviceAreaIds),
     };
     const requiresConfirmation = form.serviceAreaIds.length === 0 && req.body?.confirmed !== 'true';

@@ -38,7 +38,7 @@ describe('Add court page', () => {
 
     expect(response.status).toBe(200);
     expect(response.text).toContain('There is a problem');
-    expect(response.text).toContain('Court name should be between 5 and 200 characters');
+    expect(response.text).toContain('Court name must be between 5 and 200 characters');
     expect(response.text).toContain('Select a region for the court');
     expect(createCourtStub.notCalled).toBe(true);
   });

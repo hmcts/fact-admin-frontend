@@ -33,6 +33,9 @@
         {% if form.regionId is defined %}
           <input type="hidden" name="regionId" value="{{ form.regionId }}">
         {% endif %}
+        {% if form.catchmentType is defined %}
+          <input type="hidden" name="catchmentType" value="{{ form.catchmentType }}">
+        {% endif %}
         {% if form.open is defined %}
           <input type="hidden" name="open" value="{{ 'true' if form.open else 'false' }}">
         {% endif %}

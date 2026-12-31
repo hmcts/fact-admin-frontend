@@ -18,7 +18,7 @@ describe('AddServiceCentreController', () => {
     'shows confirmation rather than creating with confirmed=%s',
     async confirmed => {
       const request = mockRequest({});
-      request.body = { name: 'National Business Centre', regionId: 'region', confirmed };
+      request.body = { name: 'National Business Centre', regionId: 'region', catchmentType: 'LOCAL', confirmed };
       const render = stub();
       const response = { render } as unknown as Response;
       const preflight = stub(addServiceCentreService, 'preflight').resolves({
@@ -36,13 +36,18 @@ describe('AddServiceCentreController', () => {
 
       try {
         await controller.createServiceCentre(request, response);
-        assert.calledWith(preflight, { name: request.body.name, regionId: 'region', serviceAreaIds: [] });
+        assert.calledWith(preflight, {
+          name: request.body.name,
+          regionId: 'region',
+          catchmentType: 'LOCAL',
+          serviceAreaIds: [],
+        });
         assert.notCalled(create);
         assert.calledWith(
           render,
           'service-centre-empty-selection-confirm',
           match({
-            form: { name: request.body.name, regionId: 'region', serviceAreaIds: [] },
+            form: { name: request.body.name, regionId: 'region', catchmentType: 'LOCAL', serviceAreaIds: [] },
             cancelHref: '/add-service-centre',
             formAction: '/add-service-centre',
           })
@@ -72,6 +77,7 @@ describe('AddServiceCentreController', () => {
       .once()
       .withArgs('add-service-centre', {
         ...viewModel,
+        catchmentType: 'NATIONAL',
         breadcrumbs: [
           { href: '/', text: 'Home' },
           { href: '#', text: 'Add new service centre' },
@@ -114,7 +120,7 @@ describe('AddServiceCentreController', () => {
       render: () => '',
     } as unknown as Response;
     const request = mockRequest({});
-    request.body = { name: 'Te', regionId: '', serviceAreaIds: [], confirmed: 'true' };
+    request.body = { name: 'Te', regionId: '', catchmentType: undefined, serviceAreaIds: [], confirmed: 'true' };
     const responseMock = mock(response);
     const viewModel = {
       errors: {
@@ -145,7 +151,7 @@ describe('AddServiceCentreController', () => {
       await controller.createServiceCentre(request, response);
 
       assert.calledOnce(createStub);
-      assert.calledWith(createStub, { name: 'Te', regionId: '', serviceAreaIds: [] });
+      assert.calledWith(createStub, { name: 'Te', regionId: '', catchmentType: undefined, serviceAreaIds: [] });
       responseMock.verify();
     } finally {
       createStub.restore();
@@ -161,6 +167,7 @@ describe('AddServiceCentreController', () => {
     request.body = {
       name: 'National Business Centre',
       regionId: '22222222-2222-4222-8222-222222222222',
+      catchmentType: 'NATIONAL',
       serviceAreaIds: ['33333333-3333-4333-8333-333333333333', 123],
     };
     const responseMock = mock(response);
@@ -176,6 +183,7 @@ describe('AddServiceCentreController', () => {
       assert.calledWith(createStub, {
         name: 'National Business Centre',
         regionId: '22222222-2222-4222-8222-222222222222',
+        catchmentType: 'NATIONAL',
         serviceAreaIds: ['33333333-3333-4333-8333-333333333333', '123'],
       });
       responseMock.verify();
@@ -192,6 +200,7 @@ describe('AddServiceCentreController', () => {
     request.body = {
       name: 'National Business Centre',
       regionId: '22222222-2222-4222-8222-222222222222',
+      catchmentType: 'NATIONAL',
       serviceAreaIds: '33333333-3333-4333-8333-333333333333',
     };
     const responseMock = mock(response);
@@ -226,6 +235,7 @@ describe('AddServiceCentreController', () => {
       assert.calledWith(createStub, {
         name: 'National Business Centre',
         regionId: '22222222-2222-4222-8222-222222222222',
+        catchmentType: 'NATIONAL',
         serviceAreaIds: ['33333333-3333-4333-8333-333333333333'],
       });
       responseMock.verify();
@@ -270,6 +280,7 @@ describe('AddServiceCentreController', () => {
       assert.calledWith(createStub, {
         name: undefined,
         regionId: undefined,
+        catchmentType: undefined,
         serviceAreaIds: [],
       });
       responseMock.verify();

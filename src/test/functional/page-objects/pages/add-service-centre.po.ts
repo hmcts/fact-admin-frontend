@@ -16,7 +16,7 @@ export class AddServiceCentrePage extends Base {
   constructor(page: Page) {
     super(page);
     this.nameInput = this.page.getByLabel('Name');
-    this.regionSelect = this.page.getByLabel('Region');
+    this.regionSelect = this.page.getByLabel('Region', { exact: true });
     this.serviceAreaCheckboxes = this.page.locator('input[name="serviceAreaIds"]');
     this.csrfTokenInput = this.page.locator('input[name="_csrf"]');
     this.addServiceCentreButton = this.page.getByRole('button', { name: 'Add service centre' });

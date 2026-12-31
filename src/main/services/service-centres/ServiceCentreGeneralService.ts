@@ -8,9 +8,11 @@ import { ServiceArea } from '../../schemas/serviceAreaSchema';
 import { ServiceCentre } from '../../schemas/serviceCentreSchema';
 import { isHttpStatusCode, toValidationErrorRecord } from '../../utils/apiResponses';
 import {
+  SERVICE_CENTRE_CATCHMENT_TYPE_MESSAGE,
   SERVICE_CENTRE_OPEN_MESSAGE,
   SERVICE_CENTRE_REGION_INVALID_MESSAGE,
 } from '../../utils/constants/messageConstants';
+import { CATCHMENT_TYPE } from '../../utils/constants/schemaConstants';
 import { sortAndSplitIntoColumns } from '../../utils/formHelpers';
 import { getServiceCentreNameValidationErrors } from '../../utils/subjectNameValidation';
 import { LocationNameService } from '../shared/LocationNameService';
@@ -32,6 +34,7 @@ export type ServiceCentreGeneralViewModel = {
   serviceAreaIds?: string[];
   regions: Region[];
   regionId?: string;
+  catchmentType?: ServiceCentre['catchmentType'];
 };
 
 export type ServiceCentreGeneralSaveResult =
@@ -54,6 +57,7 @@ type ServiceCentreGeneralForm = {
   open?: boolean;
   serviceAreaIds?: string[];
   regionId?: string;
+  catchmentType?: ServiceCentre['catchmentType'];
 };
 
 type ServiceCentreGeneralPreparationResult =
@@ -146,6 +150,7 @@ export class ServiceCentreGeneralService {
       open: model.open ?? existingServiceCentre.open,
       serviceAreaIds: model.serviceAreaIds ?? [],
       regionId: model.regionId ?? existingServiceCentre.regionId,
+      catchmentType: model.catchmentType ?? existingServiceCentre.catchmentType,
     };
 
     const validationErrors = this.validate({
@@ -153,6 +158,7 @@ export class ServiceCentreGeneralService {
       open: model.open,
       regionIds: regions.map(region => region.id),
       regionId: model.regionId ?? existingServiceCentre.regionId ?? '',
+      catchmentType: model.catchmentType,
     });
     if (validationErrors) {
       return {
@@ -190,7 +196,7 @@ export class ServiceCentreGeneralService {
   }
 
   private toViewModel(
-    serviceCentre: Pick<ServiceCentre, 'id' | 'name' | 'open' | 'serviceAreaIds' | 'regionId'>,
+    serviceCentre: Pick<ServiceCentre, 'id' | 'name' | 'open' | 'serviceAreaIds' | 'regionId' | 'catchmentType'>,
     serviceAreas: ServiceArea[],
     regions: Region[],
     errors?: Record<string, string[]>
@@ -215,6 +221,7 @@ export class ServiceCentreGeneralService {
       serviceAreaIds: selectedServiceAreaIds,
       regions,
       regionId: serviceCentre.regionId ?? undefined,
+      catchmentType: serviceCentre.catchmentType,
     };
   }
 
@@ -223,6 +230,7 @@ export class ServiceCentreGeneralService {
     open?: boolean;
     regionIds: string[];
     regionId: string;
+    catchmentType?: ServiceCentre['catchmentType'];
   }): Record<string, string[]> | undefined {
     const errors: Record<string, string[]> = {};
 
@@ -237,6 +245,10 @@ export class ServiceCentreGeneralService {
 
     if (!model.regionId || model.regionId.length === 0 || !model.regionIds.includes(model.regionId)) {
       errors.regionId = [SERVICE_CENTRE_REGION_INVALID_MESSAGE];
+    }
+
+    if (!CATCHMENT_TYPE.safeParse(model.catchmentType).success) {
+      errors.catchmentType = [SERVICE_CENTRE_CATCHMENT_TYPE_MESSAGE];
     }
 
     return Object.keys(errors).length > 0 ? errors : undefined;

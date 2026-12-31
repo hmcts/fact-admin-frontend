@@ -48,6 +48,7 @@ export default class ServiceCentreGeneralController extends BaseController {
       open: this.parseOpen(req.body?.open),
       serviceAreaIds: this.parseSelectedServiceAreaIds(req.body?.serviceAreaIds),
       regionId: req.body?.regionId,
+      catchmentType: req.body?.catchmentType,
     };
     const saveResult =
       form.serviceAreaIds.length === 0 && req.body?.confirmed !== 'true'
