@@ -95,6 +95,29 @@
             } if model.errors and model.errors.regionId else null
           }) }}
 
+          {{ govukRadios({
+            idPrefix: "catchmentType",
+            name: "catchmentType",
+            fieldset: {
+              legend: {
+                text: "Is this service centre national, regional or local?",
+                classes: "govuk-fieldset__legend--m"
+
+              }
+            },
+            hint: {
+              text: "Your selection on this field affects citizen search results. If you are unsure how this works, please contact the NSU for guidance. If you are part of the NSU then please contact the FaCT team for guidance."
+            },
+            items: [
+              { value: "NATIONAL", text: "National - if this service centre serves the entire country and you want citizens to only see one result, select national", checked: model.catchmentType == "NATIONAL" },
+              { value: "REGIONAL", text: "Regional - if this service centre is only serving a region and you want citizens to do a postcode search to find it, select regional", checked: model.catchmentType == "REGIONAL" },
+              { value: "LOCAL", text: "Local - if this service centre is only serving a very small area and you want citizens to do a postcode search to find it, select local", checked: model.catchmentType == "LOCAL" }
+            ],
+            errorMessage: {
+              text: model.errors.catchmentType[0]
+            } if model.errors.catchmentType else null
+          }) }}
+
         </fieldset>
 
         <fieldset class="govuk-fieldset"{% if isViewer %} disabled{% endif %}>
