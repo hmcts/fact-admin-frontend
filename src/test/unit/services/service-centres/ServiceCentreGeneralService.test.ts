@@ -129,6 +129,7 @@ describe('ServiceCentreGeneralService', () => {
       open: false,
       serviceAreaIds: [],
       regionId: regions[0].id,
+      catchmentType: 'NATIONAL' as const,
     };
     await expect(service.preflight(form)).resolves.toMatchObject({ type: 'ready', serviceCentre: form });
     expect(requests.updateServiceCentre).not.toHaveBeenCalled();
@@ -168,6 +169,7 @@ describe('ServiceCentreGeneralService', () => {
       open: false,
       serviceAreaIds: [serviceAreas[1].id],
       regionId: regions[1].id,
+      catchmentType: 'NATIONAL',
     });
 
     expect(requests.getCourtByName).toHaveBeenCalledWith('Updated Service Centre');
@@ -179,6 +181,7 @@ describe('ServiceCentreGeneralService', () => {
       open: false,
       serviceAreaIds: [serviceAreas[1].id],
       regionId: regions[1].id,
+      catchmentType: 'NATIONAL',
     });
     expect(result.type).toBe('saved');
   });
@@ -200,6 +203,7 @@ describe('ServiceCentreGeneralService', () => {
       open: false,
       serviceAreaIds: [serviceAreas[1].id],
       regionId: regions[1].id,
+      catchmentType: 'NATIONAL',
     });
 
     expect(result).toEqual({ status: HttpStatusCode.InternalServerError, type: 'status' });
@@ -220,6 +224,7 @@ describe('ServiceCentreGeneralService', () => {
       open: true,
       serviceAreaIds: [],
       regionId: regions[1].id,
+      catchmentType: 'NATIONAL',
     });
 
     expect(result).toEqual({ status: HttpStatusCode.NotFound, type: 'status' });
@@ -286,6 +291,7 @@ describe('ServiceCentreGeneralService', () => {
       open: undefined,
       serviceAreaIds: [serviceAreas[0].id],
       regionId: '',
+      catchmentType: undefined,
     });
 
     expect(result.type).toBe('validation-error');
@@ -297,6 +303,7 @@ describe('ServiceCentreGeneralService', () => {
       name: ['Enter a name for the service centre'],
       open: ['Select whether the service centre is open or closed'],
       regionId: ['Please specify the region for this service centre'],
+      catchmentType: ['Select whether this service centre is national, regional or local'],
     });
     expect(requests.updateServiceCentre).not.toHaveBeenCalled();
   });
@@ -316,6 +323,7 @@ describe('ServiceCentreGeneralService', () => {
       open: true,
       serviceAreaIds: [serviceAreas[0].id],
       regionId: regions[0].id,
+      catchmentType: 'NATIONAL',
     });
 
     expect(result.type).toBe('validation-error');
@@ -401,6 +409,7 @@ describe('ServiceCentreGeneralService', () => {
       open: true,
       serviceAreaIds: [serviceAreas[0].id],
       regionId: regions[0].id,
+      catchmentType: 'NATIONAL',
     });
 
     expect(result.type).toBe('validation-error');
@@ -430,6 +439,7 @@ describe('ServiceCentreGeneralService', () => {
       open: true,
       serviceAreaIds: [serviceAreas[0].id],
       regionId: regions[0].id,
+      catchmentType: 'NATIONAL',
     });
 
     expect(result).toEqual({ status: HttpStatusCode.InternalServerError, type: 'status' });
@@ -456,6 +466,7 @@ describe('ServiceCentreGeneralService', () => {
       open: true,
       serviceAreaIds: [serviceAreas[0].id],
       regionId: regions[0].id,
+      catchmentType: 'NATIONAL',
     });
 
     expect(result.type).toBe('validation-error');
@@ -491,6 +502,7 @@ describe('ServiceCentreGeneralService', () => {
       open: false,
       serviceAreaIds: [serviceAreas[1].id],
       regionId: regions[1].id,
+      catchmentType: 'NATIONAL',
     });
 
     expect(result.type).toBe('validation-error');

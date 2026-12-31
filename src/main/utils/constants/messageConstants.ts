@@ -285,7 +285,8 @@ export const SERVICE_CENTRE_NAME_MESSAGE = 'Enter a name for the service centre'
 export const SERVICE_CENTRE_NAME_LENGTH_ERROR = `Service centre name must be between ${SERVICE_CENTRE_NAME_MIN_LENGTH} and ${SERVICE_CENTRE_NAME_MAX_LENGTH} characters`;
 export const SERVICE_CENTRE_REGION_MESSAGE = 'Select a region for the service centre';
 export const SERVICE_CENTRE_REGION_INVALID_MESSAGE = 'Please specify the region for this service centre';
-export const SERVICE_CENTRE_CATCHMENT_TYPE_MESSAGE = 'Select whether this service centre is national, regional or local';
+export const SERVICE_CENTRE_CATCHMENT_TYPE_MESSAGE =
+  'Select whether this service centre is national, regional or local';
 export const SERVICE_CENTRE_SERVICE_AREA_MESSAGE = 'Please specify the service areas of the service centre';
 export const SERVICE_CENTRE_OPEN_MESSAGE = 'Select whether the service centre is open or closed';
 

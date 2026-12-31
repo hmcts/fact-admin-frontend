@@ -63,7 +63,8 @@ describe('Add service centre page', () => {
 
     expect(response.status).toBe(200);
     expect(response.text).toContain('There is a problem');
-    expect(response.text).toContain('Service centre name should be between 5 and 200 characters');
+    expect(response.text).toContain('Service centre name must be between 5 and 200 characters');
+    expect(response.text).toContain('Select whether this service centre is national, regional or local');
     expect(response.text).toContain('Select a region for the service centre');
     expect(response.text).not.toContain('name="confirmed"');
     expect(createServiceCentreStub.notCalled).toBe(true);
@@ -77,6 +78,7 @@ describe('Add service centre page', () => {
       name: 'National Business Centre',
       open: false,
       regionId: regions[0].id,
+      catchmentType: 'REGIONAL',
       serviceAreaIds: [serviceAreas[0].id],
       slug: 'national-business-centre',
       warningNotice: null,
@@ -93,6 +95,7 @@ describe('Add service centre page', () => {
       _csrf: csrfToken,
       name: serviceCentre.name,
       regionId: serviceCentre.regionId,
+      catchmentType: 'REGIONAL',
       serviceAreaIds: serviceAreas[0].id,
     });
 
@@ -102,6 +105,7 @@ describe('Add service centre page', () => {
         name: serviceCentre.name,
         open: false,
         regionId: serviceCentre.regionId,
+        catchmentType: 'REGIONAL',
         serviceAreaIds: [serviceAreas[0].id],
       })
     ).toBe(true);
@@ -127,7 +131,12 @@ describe('Add service centre page', () => {
     const create = stub(ServiceCentreApi.prototype, 'createServiceCentre').resolves(serviceCentre);
     const agent = request.agent(app);
     const csrfToken = await getCsrfToken(agent);
-    const form = { _csrf: csrfToken, name: serviceCentre.name, regionId: serviceCentre.regionId };
+    const form = {
+      _csrf: csrfToken,
+      name: serviceCentre.name,
+      regionId: serviceCentre.regionId,
+      catchmentType: 'LOCAL',
+    };
 
     const confirmation = await agent.post('/add-service-centre').send(form);
 
@@ -136,6 +145,7 @@ describe('Add service centre page', () => {
     expect(confirmation.text).toContain('name="confirmed" value="true"');
     expect(confirmation.text).toContain(`name="name" value="${form.name}"`);
     expect(confirmation.text).toContain(`name="regionId" value="${form.regionId}"`);
+    expect(confirmation.text).toContain('name="catchmentType" value="LOCAL"');
     expect(confirmation.text).toContain('href="/add-service-centre">Cancel</a>');
     expect(create.notCalled).toBe(true);
 
@@ -153,6 +163,7 @@ describe('Add service centre page', () => {
       name: serviceCentre.name,
       open: false,
       regionId: serviceCentre.regionId,
+      catchmentType: 'LOCAL',
       serviceAreaIds: [],
     });
   });
@@ -173,6 +184,7 @@ describe('Add service centre page', () => {
       _csrf: csrfToken,
       name: 'National Business Centre',
       regionId: regions[0].id,
+      catchmentType: 'NATIONAL',
     });
     expect(duplicate.text).toContain('A service centre with the entered name already exists');
     expect(duplicate.text).not.toContain('name="confirmed"');

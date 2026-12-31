@@ -77,6 +77,7 @@ describe('Service centre general page', () => {
       name: 'Updated Service Centre',
       open: false,
       regionId: regions[0].id,
+      catchmentType: 'REGIONAL',
       serviceAreaIds: [serviceAreas[1].id],
       slug: 'updated-service-centre',
       warningNotice: null,
@@ -86,7 +87,7 @@ describe('Service centre general page', () => {
       .post(`/service-centres/${serviceCentreId}/edit/general/success`)
       .type('form')
       .send(
-        `name=Updated%20Service%20Centre&open=false&serviceAreaIds=${serviceAreas[1].id}&regionId=${regions[0].id}`
+        `name=Updated%20Service%20Centre&open=false&serviceAreaIds=${serviceAreas[1].id}&regionId=${regions[0].id}&catchmentType=REGIONAL`
       );
 
     expect(response.status).toBe(HttpStatusCode.Ok);
@@ -130,19 +131,24 @@ describe('Service centre general page', () => {
     const response = await request(app)
       .post(`/service-centres/${serviceCentreId}/edit/general/success`)
       .type('form')
-      .send(`name=Updated%20%26%20Service%20Centre&open=false&regionId=${regions[0].id}`);
+      .send(`name=Updated%20%26%20Service%20Centre&open=false&regionId=${regions[0].id}&catchmentType=LOCAL`);
 
     expect(response.status).toBe(HttpStatusCode.Ok);
     expect(response.text).toContain('You are removing all Service Areas from this location.');
     expect(response.text).toContain('name="name" value="Updated &amp; Service Centre"');
     expect(response.text).toContain('name="open" value="false"');
     expect(response.text).toContain(`name="regionId" value="${regions[0].id}"`);
+    expect(response.text).toContain('name="catchmentType" value="LOCAL"');
     expect(response.text).toContain(`href="/service-centres/${serviceCentreId}/edit/general">Cancel</a>`);
     expect(updateServiceCentreStub.notCalled).toBe(true);
 
-    const confirmed = await request(app)
-      .post(`/service-centres/${serviceCentreId}/edit/general/success`)
-      .send({ name: 'Updated & Service Centre', open: 'false', regionId: regions[0].id, confirmed: 'true' });
+    const confirmed = await request(app).post(`/service-centres/${serviceCentreId}/edit/general/success`).send({
+      name: 'Updated & Service Centre',
+      open: 'false',
+      regionId: regions[0].id,
+      catchmentType: 'LOCAL',
+      confirmed: 'true',
+    });
     expect(confirmed.status).toBe(HttpStatusCode.Ok);
     expect(confirmed.text).toContain('General details saved');
     expect(updateServiceCentreStub.calledOnce).toBe(true);
@@ -150,6 +156,7 @@ describe('Service centre general page', () => {
       name: 'Updated & Service Centre',
       open: false,
       regionId: regions[0].id,
+      catchmentType: 'LOCAL',
       serviceAreaIds: [],
     });
   });

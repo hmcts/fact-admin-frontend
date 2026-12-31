@@ -64,13 +64,21 @@ describe('AddServiceCentreService', () => {
     expect(service.validate({ name: '', regionId: '', serviceAreaIds: [] })).toEqual({
       name: ['Enter a name for the service centre'],
       regionId: ['Select a region for the service centre'],
+      catchmentType: ['Select whether this service centre is national, regional or local'],
     });
   });
 
   test('validates short and invalid service centre names', () => {
     const service = new AddServiceCentreService();
 
-    expect(service.validate({ name: 'A#', regionId: regions[0].id, serviceAreaIds: [serviceAreas[0].id] })).toEqual({
+    expect(
+      service.validate({
+        name: 'A#',
+        regionId: regions[0].id,
+        catchmentType: 'NATIONAL',
+        serviceAreaIds: [serviceAreas[0].id],
+      })
+    ).toEqual({
       name: [SERVICE_CENTRE_NAME_LENGTH_ERROR, `Service centre name ${TEXT_FIELD_INVALID_CHARACTERS_MESSAGE}`],
     });
   });
@@ -82,6 +90,7 @@ describe('AddServiceCentreService', () => {
       service.validate({
         name: 'A'.repeat(201),
         regionId: regions[0].id,
+        catchmentType: 'NATIONAL',
         serviceAreaIds: [serviceAreas[0].id],
       })
     ).toEqual({
@@ -103,6 +112,7 @@ describe('AddServiceCentreService', () => {
       errors: {
         name: [SERVICE_CENTRE_NAME_LENGTH_ERROR],
         regionId: ['Select a region for the service centre'],
+        catchmentType: ['Select whether this service centre is national, regional or local'],
       },
       ...unselectedServiceAreaColumns,
       name: 'Te',
@@ -128,7 +138,12 @@ describe('AddServiceCentreService', () => {
     const service = new AddServiceCentreService(requests as never, requests as never, requests as never);
 
     await expect(
-      service.create({ name: createdServiceCentre.name, regionId: regions[0].id, serviceAreaIds: [serviceAreas[0].id] })
+      service.create({
+        name: createdServiceCentre.name,
+        regionId: regions[0].id,
+        catchmentType: 'NATIONAL',
+        serviceAreaIds: [serviceAreas[0].id],
+      })
     ).resolves.toEqual({
       errors: {
         name: [`A service centre with the entered name already exists: '${createdServiceCentre.name}'`],
@@ -138,6 +153,7 @@ describe('AddServiceCentreService', () => {
       pagePath: '/add-service-centre',
       pageTitle: 'Error: Add new service centre',
       regionId: regions[0].id,
+      catchmentType: 'NATIONAL',
       regions,
       serviceAreaIds: [serviceAreas[0].id],
       serviceAreas,
@@ -156,7 +172,12 @@ describe('AddServiceCentreService', () => {
     const service = new AddServiceCentreService(requests as never, requests as never, requests as never);
 
     await expect(
-      service.create({ name: createdCourt.name, regionId: regions[0].id, serviceAreaIds: [serviceAreas[0].id] })
+      service.create({
+        name: createdCourt.name,
+        regionId: regions[0].id,
+        catchmentType: 'NATIONAL',
+        serviceAreaIds: [serviceAreas[0].id],
+      })
     ).resolves.toEqual({
       errors: {
         name: [`A court with the entered name already exists: '${createdCourt.name}'`],
@@ -167,6 +188,7 @@ describe('AddServiceCentreService', () => {
       pageTitle: 'Error: Add new service centre',
       regionId: regions[0].id,
       regions,
+      catchmentType: 'NATIONAL',
       serviceAreaIds: [serviceAreas[0].id],
       serviceAreas,
     });
@@ -185,7 +207,12 @@ describe('AddServiceCentreService', () => {
     const service = new AddServiceCentreService(requests as never, requests as never, requests as never);
 
     await expect(
-      service.create({ name: createdServiceCentre.name, regionId: regions[0].id, serviceAreaIds: [serviceAreas[0].id] })
+      service.create({
+        name: createdServiceCentre.name,
+        regionId: regions[0].id,
+        catchmentType: 'NATIONAL',
+        serviceAreaIds: [serviceAreas[0].id],
+      })
     ).resolves.toEqual({
       addressRedirectUrl: `/service-centres/${createdServiceCentre.id}/edit/address?isNewSC=true`,
       pagePath: '/add-service-centre/success',
@@ -197,6 +224,7 @@ describe('AddServiceCentreService', () => {
       name: createdServiceCentre.name,
       open: false,
       regionId: regions[0].id,
+      catchmentType: 'NATIONAL',
       serviceAreaIds: [serviceAreas[0].id],
     });
   });
@@ -210,7 +238,12 @@ describe('AddServiceCentreService', () => {
       getServiceCentreByName: jest.fn().mockResolvedValue(404),
     };
     const service = new AddServiceCentreService(requests as never, requests as never, requests as never);
-    const form = { name: createdServiceCentre.name, regionId: regions[0].id, serviceAreaIds: [] };
+    const form = {
+      name: createdServiceCentre.name,
+      regionId: regions[0].id,
+      catchmentType: 'NATIONAL',
+      serviceAreaIds: [],
+    };
 
     await expect(service.preflight(form)).resolves.toMatchObject({ ...form, errors: undefined });
     expect(requests.createServiceCentre).not.toHaveBeenCalled();
@@ -241,7 +274,12 @@ describe('AddServiceCentreService', () => {
     const service = new AddServiceCentreService(requests as never, requests as never, requests as never);
 
     await expect(
-      service.create({ name: createdServiceCentre.name, regionId: regions[0].id, serviceAreaIds: [serviceAreas[0].id] })
+      service.create({
+        name: createdServiceCentre.name,
+        regionId: regions[0].id,
+        catchmentType: 'NATIONAL',
+        serviceAreaIds: [serviceAreas[0].id],
+      })
     ).resolves.toEqual({
       errors: {
         name: ['Name already exists'],
@@ -252,6 +290,7 @@ describe('AddServiceCentreService', () => {
       pageTitle: 'Error: Add new service centre',
       regionId: regions[0].id,
       regions,
+      catchmentType: 'NATIONAL',
       serviceAreaIds: [serviceAreas[0].id],
       serviceAreas,
     });
@@ -296,7 +335,12 @@ describe('AddServiceCentreService', () => {
     const service = new AddServiceCentreService(requests as never, requests as never, requests as never);
 
     await expect(
-      service.create({ name: createdServiceCentre.name, regionId: regions[0].id, serviceAreaIds: [serviceAreas[0].id] })
+      service.create({
+        name: createdServiceCentre.name,
+        regionId: regions[0].id,
+        catchmentType: 'NATIONAL',
+        serviceAreaIds: [serviceAreas[0].id],
+      })
     ).resolves.toBe(502);
     expect(requests.getServiceCentreByName).not.toHaveBeenCalled();
     expect(requests.createServiceCentre).not.toHaveBeenCalled();
@@ -313,7 +357,12 @@ describe('AddServiceCentreService', () => {
     const service = new AddServiceCentreService(requests as never, requests as never, requests as never);
 
     await expect(
-      service.create({ name: createdServiceCentre.name, regionId: regions[0].id, serviceAreaIds: [serviceAreas[0].id] })
+      service.create({
+        name: createdServiceCentre.name,
+        regionId: regions[0].id,
+        catchmentType: 'NATIONAL',
+        serviceAreaIds: [serviceAreas[0].id],
+      })
     ).resolves.toBe(500);
   });
 });

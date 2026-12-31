@@ -154,6 +154,7 @@ describe('ServiceCentreGeneralController', () => {
         open: true,
         serviceAreaIds: [],
         regionId: REGION_ID,
+        catchmentType: undefined,
       });
       responseMock.verify();
     } finally {
@@ -221,6 +222,7 @@ describe('ServiceCentreGeneralController', () => {
         open: undefined,
         serviceAreaIds: [],
         regionId: REGION_ID,
+        catchmentType: undefined,
       });
       responseMock.verify();
     } finally {
@@ -240,6 +242,7 @@ describe('ServiceCentreGeneralController', () => {
       open: false,
       serviceAreaIds: 'aaa',
       regionId: REGION_ID,
+      catchmentType: 'REGIONAL',
     };
     const responseMock = mock(response);
 
@@ -260,6 +263,7 @@ describe('ServiceCentreGeneralController', () => {
         open: false,
         serviceAreaIds: ['aaa'],
         regionId: REGION_ID,
+        catchmentType: 'REGIONAL',
       });
       responseMock.verify();
     } finally {

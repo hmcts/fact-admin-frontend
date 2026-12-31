@@ -96,7 +96,7 @@ describe('Service centre contact details routes', () => {
       serviceCentreContactDescriptionId: CONTACT_TYPE_ID,
       serviceCentreId: SERVICE_CENTRE_ID,
       email: 'enquiries@example.test',
-      explanation: '',
+      explanation: undefined,
       phoneNumber: undefined,
     });
   });
