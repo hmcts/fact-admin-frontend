@@ -52,7 +52,7 @@ type AddServiceCentreSuccessModel = {
 type AddServiceCentreResult = AddServiceCentrePageModel | AddServiceCentreSuccessModel | HttpStatusCode;
 
 type PreparedServiceCentre = {
-  form: { catchmentType?: CatchmentType; name: string; regionId: string; serviceAreaIds: string[] };
+  form: { catchmentType: CatchmentType; name: string; regionId: string; serviceAreaIds: string[] };
   regions: Region[];
   serviceAreas: ServiceArea[];
 };

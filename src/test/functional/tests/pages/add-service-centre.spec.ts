@@ -16,6 +16,7 @@ test.describe(
       await expect(addServiceCentrePage.heading).toContainText('Add new service centre');
       await expect(addServiceCentrePage.nameInput).toBeVisible();
       await expect(addServiceCentrePage.regionSelect).toBeVisible();
+      await expect(addServiceCentrePage.page.locator('input[name="catchmentType"][value="NATIONAL"]')).toBeChecked();
       await expect(addServiceCentrePage.serviceAreaCheckboxes.first()).toBeVisible();
       await expect(addServiceCentrePage.addServiceCentreButton).toBeVisible();
     });
@@ -150,6 +151,7 @@ test.describe(
 
           await addServiceCentrePage.nameInput.fill(name);
           await addServiceCentrePage.regionSelect.selectOption({ index: 1 });
+          await addServiceCentrePage.page.locator('input[name="catchmentType"][value="LOCAL"]').check();
           const region = await addServiceCentrePage.regionSelect.inputValue();
           await addServiceCentrePage.addServiceCentreButton.click();
           await expect(addServiceCentrePage.page.getByRole('button', { name: 'Continue', exact: true })).toBeVisible();
@@ -166,6 +168,9 @@ test.describe(
           await expect(serviceCentreGeneralPage.nameInput).toHaveValue(name);
           await expect(serviceCentreGeneralPage.closedRadio).toBeChecked();
           await expect(serviceCentreGeneralPage.regionSelect).toHaveValue(region);
+          await expect(
+            serviceCentreGeneralPage.page.locator('input[name="catchmentType"][value="LOCAL"]')
+          ).toBeChecked();
           await expect(serviceCentreGeneralPage.page.locator('input[name="serviceAreaIds"]:checked')).toHaveCount(0);
           await homePage.goto();
           await homePage.searchForCourt(name, true);

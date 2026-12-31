@@ -101,12 +101,11 @@
             fieldset: {
               legend: {
                 text: "Is this service centre national, regional or local?",
-                classes: "govuk-fieldset__legend--m"
-
+                cclasses: "govuk-fieldset__legend--m"
               }
             },
             hint: {
-              text: "Your selection on this field affects citizen search results. If you are unsure how this works, please contact the NSU for guidance. If you are part of the NSU then please contact the FaCT team for guidance."
+              text: "Your seletion on this field affects citizen search results. If you are unsure how this works, please contact the NSU for guidance. If you are part of the NSU then please contact the FaCT team for guidance."
             },
             items: [
               { value: "NATIONAL", text: "National - if this service centre serves the entire country and you want citizens to only see one result, select national", checked: model.catchmentType == "NATIONAL" },
@@ -115,7 +114,7 @@
             ],
             errorMessage: {
               text: model.errors.catchmentType[0]
-            } if model.errors.catchmentType else null
+            } if model.errors and model.errors.catchmentType else null
           }) }}
 
         </fieldset>
