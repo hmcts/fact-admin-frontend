@@ -5,13 +5,21 @@ import { ReferenceDataApi } from '../../requests/ReferenceDataApi';
 import { ServiceCentreApi } from '../../requests/ServiceCentreApi';
 import { Region } from '../../schemas/regionSchema';
 import { ServiceArea } from '../../schemas/serviceAreaSchema';
+import { ServiceCentre } from '../../schemas/serviceCentreSchema';
 import { isHttpStatusCode, toValidationErrorRecord } from '../../utils/apiResponses';
-import { SERVICE_CENTRE_REGION_MESSAGE } from '../../utils/constants/messageConstants';
+import {
+  SERVICE_CENTRE_CATCHMENT_TYPE_MESSAGE,
+  SERVICE_CENTRE_REGION_MESSAGE,
+} from '../../utils/constants/messageConstants';
+import { CATCHMENT_TYPE } from '../../utils/constants/schemaConstants';
 import { sortAndSplitIntoColumns } from '../../utils/formHelpers';
 import { getServiceCentreNameValidationErrors } from '../../utils/subjectNameValidation';
 import { LocationNameService } from '../shared/LocationNameService';
 
+type CatchmentType = NonNullable<ServiceCentre['catchmentType']>;
+
 type AddServiceCentreForm = {
+  catchmentType?: string;
   name?: string;
   regionId?: string;
   serviceAreaIds?: string[];
@@ -44,7 +52,7 @@ type AddServiceCentreSuccessModel = {
 type AddServiceCentreResult = AddServiceCentrePageModel | AddServiceCentreSuccessModel | HttpStatusCode;
 
 type PreparedServiceCentre = {
-  form: { name: string; regionId: string; serviceAreaIds: string[] };
+  form: { catchmentType?: CatchmentType; name: string; regionId: string; serviceAreaIds: string[] };
   regions: Region[];
   serviceAreas: ServiceArea[];
 };
@@ -83,6 +91,10 @@ export class AddServiceCentreService {
 
     if (!form.regionId || form.regionId.trim().length === 0) {
       errors.regionId = [SERVICE_CENTRE_REGION_MESSAGE];
+    }
+
+    if (!CATCHMENT_TYPE.safeParse(form.catchmentType).success) {
+      errors.catchmentType = [SERVICE_CENTRE_CATCHMENT_TYPE_MESSAGE];
     }
 
     return Object.keys(errors).length > 0 ? errors : undefined;
@@ -146,6 +158,7 @@ export class AddServiceCentreService {
 
     const name = trimmedForm.name as string;
     const regionId = trimmedForm.regionId as string;
+    const catchmentType = trimmedForm.catchmentType as CatchmentType;
     const duplicateLocationStatus = await this.locationNameService.findDuplicate(name);
     if (duplicateLocationStatus !== HttpStatusCode.NotFound) {
       if (isHttpStatusCode(duplicateLocationStatus)) {
@@ -159,7 +172,7 @@ export class AddServiceCentreService {
     }
 
     return {
-      form: { name, regionId, serviceAreaIds: trimmedForm.serviceAreaIds },
+      form: { catchmentType, name, regionId, serviceAreaIds: trimmedForm.serviceAreaIds },
       ...modelData,
     };
   }

@@ -2,6 +2,7 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
 {% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
 {% from "govuk/components/select/macro.njk" import govukSelect %}
 {% from "macros/common-components.njk" import modelDrivenErrorSummary %}
 {% from "macros/csrf.njk" import csrfProtection %}
@@ -66,6 +67,29 @@
           errorMessage: {
             text: errors.regionId[0]
           } if errors and errors.regionId else null
+        }) }}
+
+        {{ govukRadios({
+          idPrefix: "catchmentType",
+          name: "catchmentType",
+          fieldset: {
+            legend: {
+              text: "Is this service centre national, regional or local?",
+              classes: "govuk-fieldset__legend--m"
+
+            }
+          },
+          hint: {
+            text: "Your selection on this field affects citizen search results. If you are unsure how this works, please contact the NSU for guidance. If you are part of the NSU then please contact the FaCT team for guidance."
+          },
+          items: [
+            { value: "NATIONAL", text: "National - if this service centre serves the entire country and you want citizens to only see one result, select national", checked: catchmentType == "NATIONAL" },
+            { value: "REGIONAL", text: "Regional - if this service centre is only serving a region and you want citizens to do a postcode search to find it, select regional", checked: catchmentType == "REGIONAL" },
+            { value: "LOCAL", text: "Local - if this service centre is only serving a very small area and you want citizens to do a postcode search to find it, select local", checked: catchmentType == "LOCAL" }
+          ],
+          errorMessage: {
+            text: errors.catchmentType[0]
+          } if errors.catchmentType else null
         }) }}
 
         <fieldset class="govuk-fieldset">
